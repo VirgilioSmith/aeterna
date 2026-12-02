@@ -2599,6 +2599,23 @@ body.eb10-signature .modalback.open{align-items:stretch!important}
 body.eb10-signature .modalback .modal{height:var(--ae-vh)!important;max-height:var(--ae-vh)!important;border-radius:0!important;margin:0!important}
 body.eb10-signature .modalheader{padding-top:max(12px,env(safe-area-inset-top,0px))!important}
 }
+/* Öken · compact financial home (mobile presentation only). */
+@media(max-width:1020px){
+ .oken-home-summary,.oken-home-details{min-width:0;color:var(--oken-text);background:var(--oken-surface);border:1px solid var(--oken-border);border-radius:16px;padding:14px}
+ .oken-home-summary h2{font-size:18px;line-height:1.25;margin:0 0 12px;letter-spacing:-.35px}
+ .oken-home-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .oken-home-metrics article{min-width:0;background:var(--oken-raised);border:1px solid var(--oken-border);border-radius:12px;padding:12px}
+ .oken-home-metrics article:last-child{grid-column:1/-1}
+ .oken-home-metrics span{display:block;font-size:12px;color:var(--oken-muted);margin-bottom:6px}
+ .oken-home-metrics strong{display:block;font-size:clamp(16px,4.4vw,28px);line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ .oken-home-metrics article:last-child strong{font-size:clamp(24px,6vw,36px);color:var(--oken-accent)}
+ .oken-home-metrics article.oken-home-negative strong{color:#b84855}
+ html:is([data-oken-theme="dark"],[data-oken-theme="black"]) .oken-home-metrics article.oken-home-negative strong{color:#ffa9a9}
+ .oken-home-note{font-size:11px;line-height:1.5;color:var(--oken-muted);margin:8px 0 0}
+ .oken-home-details summary{cursor:pointer;min-height:44px;align-content:center;font-size:13px;font-weight:750;color:var(--oken-text);overflow-wrap:anywhere}
+ .oken-home-details[open] summary{border-bottom:1px solid var(--oken-border);margin-bottom:12px}
+ .oken-home-original{display:grid;gap:12px;min-width:0}
+}
 </style>
 <script id="aeterna-mobile-runtime-11-1">
 (function(){
@@ -2669,8 +2686,32 @@ function syncMobileTicket(){
  if(a.textContent!==total)a.textContent=total;if(b.textContent!==count)b.textContent=count;
  mobileTicket.setAttribute('aria-label','Ir al ticket, '+count+', '+total);
 }
+/* Öken · reversible home layout, using the existing financial metrics. */
+const okenHomeExpanded=new Map();
+function okenHomeLayout(active,mobile){
+ const group=active.id==='view-chora';
+ if(!group&&active.id!=='view-dashboard')return;
+ const host=active.querySelector(group?'.ch-content':'.exec-shell');if(!host)return;
+ const existing=host.querySelector(':scope > .oken-home-details');
+ if(!mobile){if(existing){const original=existing.querySelector(':scope > .oken-home-original');if(original)host.replaceChildren(...original.childNodes);}return;}
+ if(existing)return;
+ const metrics=host.querySelector(group?'.ch-flow-values':'.eb6-cash-metrics');if(!metrics)return;
+ const values=Array.from(metrics.children).slice(0,3).map(el=>el.querySelector('strong')?.textContent.trim());
+ if(values.length!==3||values.some(v=>!v))return;
+ const overview=document.createElement('section');overview.className='oken-home-summary';overview.setAttribute('aria-label','Resumen financiero');
+ const heading=document.createElement('h2');heading.textContent=group?'Resumen del grupo':'Resumen de la empresa';overview.append(heading);
+ const grid=document.createElement('div');grid.className='oken-home-metrics';
+ ['Ingresos','Egresos','Neto'].forEach((label,i)=>{const item=document.createElement('article'),name=document.createElement('span'),value=document.createElement('strong');name.textContent=label;value.textContent=values[i];item.append(name,value);if(i===2&&metrics.children[i].querySelector('strong')?.classList.contains('ch-negative')||i===2&&metrics.children[i].classList.contains('negative'))item.classList.add('oken-home-negative');grid.append(item);});overview.append(grid);
+ const note=document.createElement('p');note.className='oken-home-note';note.textContent='Período seleccionado · ingresos cobrados menos egresos registrados.';overview.append(note);
+ const scope=group?metrics.closest('.ch-card')?.querySelector('.ch-hint'):host.querySelector('.eb6-home-note');if(scope?.textContent.trim()){const limitation=document.createElement('p');limitation.className='oken-home-note';limitation.textContent=scope.textContent.trim();overview.append(limitation);}
+ const details=document.createElement('details');details.className='oken-home-details';details.open=okenHomeExpanded.get(active.id)===true;
+ const toggle=document.createElement('summary');toggle.textContent='Información y operaciones del '+(group?'grupo':'negocio');details.append(toggle);
+ const original=document.createElement('div');original.className='oken-home-original';original.append(...Array.from(host.childNodes));details.append(original);host.append(overview,details);
+ details.addEventListener('toggle',()=>{if(details.isConnected)okenHomeExpanded.set(active.id,details.open);});
+}
 function annotate(){
  const active=document.querySelector('.section.active');if(!active)return;
+ okenHomeLayout(active,media.matches);
  syncMobileTicket();
  for(const el of active.querySelectorAll('.tablewrap,.ch-scroll,.scrollblock')){
   if(!el.querySelector('table'))continue;
