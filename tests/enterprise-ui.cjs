@@ -43,7 +43,7 @@ async function run(){
      }
      assert.equal(await page.evaluate(()=>localStorage.getItem('aeterna.ui.appearance.v1')),'light');
     });
-    const routes=['chora','empresas','mercado','dashboard','inventario','ventas','caja','configuracion'];
+    const routes=['chora','empresas','mercado','experiencia','sinergias','filosofia','dashboard','analitica','metas','ventas','caja','agenda','crm','compras','inventario','catalogo','campanas','finanzas','configuracion'];
     for(const route of routes){
      await check('route '+route,async()=>{
       await page.evaluate(id=>go(id),route);
@@ -66,6 +66,24 @@ async function run(){
      await page.locator('#p-name').fill('Producto QA');
      assert.equal(await page.locator('#p-name').inputValue(),'Producto QA');
      await page.evaluate(()=>closeModal());
+    });
+    if([390,1440].includes(width))await check('create product and persist IndexedDB after reload',async()=>{
+     await page.evaluate(()=>{go('catalogo');formProduct(null);});
+     const fixture='QA-ERP-'+width;
+     for(const [id,value] of Object.entries({'p-name':fixture,'p-sku':fixture,'p-niche':'QA','p-group':'Pruebas','p-category':'Temporal','p-price':'125','p-cost':'75','p-initial':'5'}))await page.locator('#'+id).fill(value);
+     await page.locator('#modal-content form button[type=submit]').click();
+     await page.waitForFunction(name=>state.catalogo.some(p=>p.nombre===name)&&!document.querySelector('#modal-back').classList.contains('open'),fixture,{timeout:10000});
+     const snapshot=await page.evaluate(name=>{const p=state.catalogo.find(p=>p.nombre===name);return {price:p.precio,stock:stock(p.id)}},fixture);
+     assert.deepEqual(snapshot,{price:125,stock:5});
+     await page.reload();
+     await page.waitForFunction(name=>state?.catalogo?.some(p=>p.nombre===name),fixture,{timeout:15000});
+     assert.equal(await page.evaluate(name=>stock(state.catalogo.find(p=>p.nombre===name).id),fixture),5);
+     await page.evaluate(()=>go('inventario'));
+    });
+    await check('accessibility scan (report only)',async()=>{
+     await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+     const audit=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return {violations:r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length,help:v.help})),passes:r.passes.length};});
+     fs.writeFileSync(path.join(out,label+'-accessibility.json'),JSON.stringify(audit,null,2));
     });
     if(width<=1020)await check('mobile dock stays within viewport',async()=>{
      const b=await page.locator('#mobile-nav').boundingBox();assert.ok(b&&b.y+b.height<=height+1&&b.x>=0&&b.x+b.width<=width+1,'Dock outside viewport');

@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save playwright
+      - run: npm install --no-save playwright axe-core
       - name: Install browser
         run: |
           if [ "${{ matrix.browser }}" = "edge" ]; then
