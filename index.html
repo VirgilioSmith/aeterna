@@ -528,7 +528,7 @@ function choraInitial(){
  return r;
 }
 function choraRead(){try{const v=JSON.parse(localStorage.getItem(CHORA_KEY)||'null');if(v?.version===1&&['companies','macros','niches','subs','products','resources'].every(k=>Array.isArray(v[k]))&&v.companies.some(c=>c.id==='base'))return v;}catch(_){}return choraInitial();}
-function choraWrite(r){try{localStorage.setItem(CHORA_KEY,JSON.stringify(r));return true;}catch(_){return false;}}
+function choraWrite(r){try{const raw=localStorage.getItem(CHORA_KEY);if(raw!==null){const prev=JSON.parse(raw);if(prev?.version!==1||!['companies','macros','niches','subs','products','resources'].every(k=>Array.isArray(prev[k]))||!prev.companies.some(c=>c.id==='base'))return false;}localStorage.setItem(CHORA_KEY,JSON.stringify(r));return true;}catch(_){return false;}}
 const choraRegistryAtBoot=choraRead();
 let choraSelectedId='base';try{const wanted=sessionStorage.getItem(CHORA_SESSION);if(choraRegistryAtBoot.companies.some(c=>c.id===wanted))choraSelectedId=wanted;}catch(_){}
 const choraActive=choraRegistryAtBoot.companies.find(c=>c.id===choraSelectedId)||choraRegistryAtBoot.companies[0];
@@ -544,7 +544,7 @@ const navTitle=Object.fromEntries(navGroups.flatMap(g=>g.items.map(i=>[i[0],i[2]
 function toast(t,bad=false){$('toast').textContent=t;$('toast').style.background=bad?'#ad4e66':'#23365bea';$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3600)}
 function confirmAction(msg,fn){if(window.confirm(msg))fn()}
 function deep(x){return JSON.parse(JSON.stringify(x))}
-async function openDb(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB unavailable'));return}const request=indexedDB.open(DBNAME,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE)};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
+async function openDb(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB unavailable'));return}const request=indexedDB.open(DBNAME,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE)};let settled=false;request.onblocked=()=>{settled=true;document.dispatchEvent(new Event('aeterna-storage-blocked'));reject(Error('La base está bloqueada por otra pestaña.'));};request.onsuccess=()=>{const conn=request.result;if(settled){conn.close();return;}settled=true;conn.onversionchange=()=>{conn.close();db=null;storageMode='unavailable';document.dispatchEvent(new Event('aeterna-storage-versionchange'));};resolve(conn);};request.onerror=()=>{settled=true;reject(request.error)}})}
 async function dbRead(){return new Promise((res,rej)=>{let r=db.transaction(STORE,'readonly').objectStore(STORE).get('main');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function dbWrite(obj){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);let nextRevision=0,conflict=false;const req=store.get('main');req.onsuccess=()=>{const current=req.result;const actual=n(current?.revision),expected=n(obj.revision);if(current&&actual!==expected){conflict=true;tx.abort();return}nextRevision=expected+1;store.put({...obj,revision:nextRevision},'main')};req.onerror=()=>tx.abort();tx.oncomplete=()=>resolve(nextRevision);tx.onerror=()=>reject(tx.error||Error('Falló la transacción local'));tx.onabort=()=>reject(Error(conflict?'La base fue modificada por otra pestaña. Recarga antes de volver a guardar.':'Transacción cancelada. No se guardaron cambios.'))})}
 function migrate(obj){const base=defaults();if(!obj||typeof obj!=='object')return base;const merged={...base,...obj,settings:{...base.settings,...(obj.settings||{})}};for(const k of ['catalogo','compras','ventas','egresos','clientes','metas','campanas','anuncios','ajustes','stockMovements','audit'])if(!Array.isArray(merged[k]))merged[k]=[];
@@ -2318,6 +2318,103 @@ document.addEventListener('input',ev=>{if(ev.target.id==='ch-search'){const pos=
 document.addEventListener('change',ev=>{if(ev.target.id==='ch-company-filter'){companyFilter=ev.target.value;paint();}});
 // Initial route is established before the asynchronous legacy database initialization finishes.
 view=choraInitialRoute;document.querySelectorAll('.section').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));renderNav();if(state)render();
+})();
+</script>
+<style id="aeterna-mobile-11-1">
+/* Mobile first refinement, scoped to avoid changing desktop layouts. */
+:root{--ae-safe-bottom:env(safe-area-inset-bottom,0px);--ae-vh:100dvh}
+.ae-scroll-region{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.ae-scroll-region:focus-visible{outline:2px solid #168064;outline-offset:2px}
+.ae-storage-warning{position:relative;z-index:21;margin:0 0 10px;padding:12px 15px;border:1px solid #e9c58f;border-radius:12px;background:#fff5e4;color:#734b16;font-size:13px;line-height:1.45}
+@media(max-width:1020px){
+body.eb10-signature .app,body.eb10-signature .app.eb7-collapsed{display:block!important;padding:8px max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px))!important;min-width:0}
+body.eb10-signature .workspace,body.eb10-signature .section.active{min-width:0;max-width:100%}
+body.eb10-signature .section.active{padding-bottom:calc(106px + var(--ae-safe-bottom))!important}
+body.eb10-signature .ch-content{padding-bottom:0!important}
+body.eb10-signature .topbar.glass{top:max(8px,env(safe-area-inset-top,0px))!important;height:auto!important;min-height:64px;padding:8px 10px!important;gap:8px!important}
+body.eb10-signature .topbrand{min-width:0;flex:1;gap:8px}
+body.eb10-signature .topbrand>div{min-width:0}
+body.eb10-signature .topbrand .eyebrow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+body.eb10-signature .topactions{flex:0 0 auto;gap:5px}
+body.eb10-signature #mobile-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed!important;inset:auto max(10px,env(safe-area-inset-right,0px)) calc(8px + var(--ae-safe-bottom)) max(10px,env(safe-area-inset-left,0px))!important;width:auto!important;max-width:none!important;height:68px!important;padding:5px!important;gap:3px!important;transform:none!important;border-radius:20px!important;z-index:48!important;background:#fffffff7!important;box-shadow:0 6px 32px #183f3024!important}
+body.eb10-signature #mobile-nav .ae-dock-item{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-height:54px;min-width:0;width:100%;padding:5px 1px!important;border:0!important;border-radius:13px!important;background:transparent;color:#546b60!important;font-size:10px!important;font-weight:700;line-height:1.15}
+body.eb10-signature #mobile-nav .ae-dock-item.active{background:#e3f2e9!important;color:#105c45!important}
+.ae-dock-item svg{width:21px;height:21px;flex:none}
+body.eb10-signature #eb6-mobile-add{bottom:calc(91px + var(--ae-safe-bottom))!important;right:max(16px,env(safe-area-inset-right,0px))!important}
+body.chora-group #eb6-mobile-add,body.ae-keyboard #mobile-nav,body.ae-keyboard #eb6-mobile-add{display:none!important}
+body.eb10-signature :is(.input,.eb5-input,.eb5-select,.ch-field input,.ch-field select,.ch-field textarea,.modal input:not([type=checkbox]):not([type=radio]),.modal select,.modal textarea,#v3-command-input,.ch-filter input){font-size:16px!important;min-height:46px!important;max-width:100%}
+body.eb10-signature :is(.btn,.ch-button,.eb5-btn,.iconbtn,.ch-navitem,.ch-switch button,.reg-choice,.cmd-result,.navbtn,.pos-finish){min-height:44px!important;touch-action:manipulation}
+body.eb10-signature :is(.tablewrap,.ch-scroll,.scrollblock,.ae-scroll-region){max-width:100%;overflow-x:auto!important;overscroll-behavior-x:contain}
+body.eb10-signature :is(.tbl,.ch-table) td{font-size:12px!important;padding-block:12px!important}
+body.eb10-signature :is(.tbl,.ch-table) th{font-size:10px!important}
+body.eb10-signature :is(.tbl,.ch-table) :is(.act,.ch-button){min-height:40px}
+body.eb10-signature :is(.panel,.ch-card,.eb5-card,.eb6-card){min-width:0}
+body.eb10-signature :is(.kpi-value,.ch-kpi strong,.eb5-kpi-value,.big-number){font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body.eb10-signature .modalback.open{align-items:flex-end!important;padding:0!important}
+body.eb10-signature .modalback .modal{width:100%!important;max-height:calc(var(--ae-vh) - 8px)!important;border-radius:22px 22px 0 0!important;overflow:auto!important;overscroll-behavior:contain}
+body.eb10-signature .modalheader{position:sticky;top:0;z-index:2;background:#fff!important;padding:14px 16px!important}
+body.eb10-signature .modalbody{padding:16px 16px calc(18px + var(--ae-safe-bottom))!important}
+body.eb10-signature .modal .formfoot{position:sticky;bottom:0;z-index:1;background:#fff;padding:12px 0;gap:8px}
+body.eb10-signature .modal .formfoot .btn{flex:1}
+body.eb10-signature .ch-dialog{width:calc(100% - 12px)!important;margin:auto auto 0!important;max-height:calc(var(--ae-vh) - 8px)!important;border-radius:22px 22px 0 0!important}
+body.eb10-signature .ch-dialog form{max-height:calc(var(--ae-vh) - 12px)!important;min-height:0}
+body.eb10-signature .ch-form-content{min-height:0;overflow:auto;overscroll-behavior:contain}
+body.eb10-signature .ch-dialog footer{padding-bottom:calc(12px + var(--ae-safe-bottom))!important}
+body.eb10-signature .ch-dialog footer button{flex:1}
+body.eb10-signature .v3-command-back.open{padding:max(12px,env(safe-area-inset-top,0px)) 10px 10px!important}
+body.eb10-signature .v3-command{max-height:calc(var(--ae-vh) - 25px)!important;display:flex;flex-direction:column}
+body.eb10-signature #v3-command-results{min-height:0;overflow:auto;overscroll-behavior:contain}
+body.eb10-signature .v3-register-back.open{overflow:auto;overscroll-behavior:contain}
+body.eb10-signature #v3-register-list{max-height:calc(var(--ae-vh) - 150px);overflow:auto}
+body.eb10-signature #sidetray.open .sidebar{top:max(8px,env(safe-area-inset-top,0px))!important;bottom:calc(8px + var(--ae-safe-bottom))!important;left:8px!important;width:min(355px,calc(100vw - 25px))!important}
+body.eb10-signature #toast{bottom:calc(87px + var(--ae-safe-bottom))!important;left:12px!important;right:12px!important;max-width:none!important;font-size:13px!important;line-height:1.4}
+body.eb10-signature .pos-workspace{grid-template-columns:minmax(0,1fr)!important}
+body.eb10-signature .pos-ticket{position:static!important;max-height:none!important;overflow:visible!important}
+}
+@media(max-width:480px){
+body.eb10-signature :is(.formgrid,.ch-form-grid){grid-template-columns:minmax(0,1fr)!important}
+body.eb10-signature .ch-hero h2{font-size:clamp(26px,8vw,36px)!important;overflow-wrap:anywhere}
+body.eb10-signature .ch-flow-values{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.eb10-signature .ch-flow-values strong{overflow-wrap:anywhere}
+body.eb10-signature :is(.ch-actions,.heroactions,.os-head-actions,.eb5-head-actions){max-width:100%;flex-wrap:wrap}
+body.eb10-signature .ch-heading{min-width:0;align-items:flex-start}
+body.eb10-signature .ch-heading h1{font-size:clamp(24px,7vw,30px)!important}
+body.eb10-signature .topbar .period-picker{max-width:94px!important}
+body.eb10-signature .topbar .topselect{max-width:76px!important}
+}
+</style>
+<script id="aeterna-mobile-runtime-11-1">
+(function(){
+'use strict';
+const root=document.documentElement;
+const media=matchMedia('(max-width:1020px)');
+const shapes={group:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',company:'<path d="M3 21h18M5 21V7l8-4v18M13 9h6v12M8 10h2M8 14h2M8 18h2M16 13h1M16 17h1"/>',market:'<circle cx="12" cy="5" r="2"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 7v5M6 16v-4h12v4"/>',home:'<path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/>',pos:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 21h10M12 17v4M7 8h10M7 12h4"/>',cash:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h1m10 0h1"/>',stock:'<path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v9l9 5 9-5V8M12 13v9"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
+const svg=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+shapes[k]+'</svg>';
+function dock(){
+ const node=document.getElementById('mobile-nav');if(!node)return;
+ const group=document.body.classList.contains('chora-group');
+ const items=group?[['chora','group','Grupo'],['empresas','company','Empresas'],['mercado','market','Mercado'],['dashboard','home','Operar'],['more','more','Más']]:[['dashboard','home','Inicio'],['ventas','pos','POS'],['caja','cash','Caja'],['inventario','stock','Stock'],['more','more','Más']];
+ node.setAttribute('role','navigation');node.setAttribute('aria-label',group?'Navegación del grupo':'Navegación de empresa');
+ node.innerHTML=items.map(([id,i,label])=>'<button type="button" class="ae-dock-item '+(view===id?'active':'')+'" data-view="'+id+'" '+(view===id?'aria-current="page"':'')+'>'+svg(i)+'<span>'+label+'</span></button>').join('');
+}
+const previousNav=renderNav;renderNav=function(){const r=previousNav.apply(this,arguments);dock();return r;};dock();
+function annotate(){
+ const active=document.querySelector('.section.active');if(!active)return;
+ for(const el of active.querySelectorAll('.tablewrap,.ch-scroll,.scrollblock')){if(!el.querySelector('table'))continue;el.classList.add('ae-scroll-region');if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label','Tabla desplazable horizontalmente');if(!el.hasAttribute('role'))el.setAttribute('role','region');if(!el.hasAttribute('tabindex'))el.tabIndex=0;}
+}
+let scheduled=false;function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;annotate();});}
+const previousRender=render;render=function(){const r=previousRender.apply(this,arguments);schedule();return r;};
+const workspace=document.querySelector('.workspace');if(workspace)new MutationObserver(schedule).observe(workspace,{childList:true,subtree:true});schedule();
+function viewport(){const vv=window.visualViewport;const height=vv?vv.height:window.innerHeight;root.style.setProperty('--ae-vh',Math.round(height)+'px');const el=document.activeElement;const typing=!!el&&el.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]');document.body.classList.toggle('ae-keyboard',media.matches&&typing&&window.innerHeight-height>120);}
+window.visualViewport?.addEventListener('resize',viewport,{passive:true});window.addEventListener('resize',viewport,{passive:true});document.addEventListener('focusin',viewport);document.addEventListener('focusout',()=>requestAnimationFrame(viewport));viewport();
+function warn(message){let el=document.querySelector('.ae-storage-warning');if(!el){el=document.createElement('div');el.className='ae-storage-warning';el.setAttribute('role','alert');document.querySelector('.topbar')?.after(el);}el.textContent=message;}
+document.addEventListener('aeterna-storage-blocked',()=>warn('La base local está bloqueada por otra pestaña. Cierra las demás pestañas y recarga antes de operar.'));
+document.addEventListener('aeterna-storage-versionchange',()=>warn('La base local cambió en otra pestaña. Recarga esta página antes de guardar.'));
+window.addEventListener('storage',event=>{if(event.key===CHORA_KEY)warn('La estrategia del grupo cambió en otra pestaña. Revisa los datos antes de editar.');});
+const priorModal=modal,priorClose=closeModal;let restoreFocus=null;
+modal=function(){restoreFocus=document.activeElement;const result=priorModal.apply(this,arguments);const panel=document.getElementById('modal-back');const close=panel?.querySelector('#close-modal');if(close)close.focus({preventScroll:true});return result;};
+closeModal=function(){const result=priorClose.apply(this,arguments);if(restoreFocus?.isConnected)restoreFocus.focus({preventScroll:true});restoreFocus=null;return result;};
+document.addEventListener('keydown',event=>{if(event.key!=='Tab')return;const box=document.querySelector('#modal-back.open .modal');if(!box)return;const els=Array.from(box.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')).filter(x=>x.getClientRects().length);if(!els.length)return;const first=els[0],last=els[els.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}});
 })();
 </script>
 </body>
