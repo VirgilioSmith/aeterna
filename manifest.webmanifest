@@ -1,0 +1,19 @@
+{
+  "name": "aeterna. · Ecosistema Empresarial",
+  "short_name": "aeterna.",
+  "description": "Gestión estratégica y operación autónoma de empresas.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f2",
+  "theme_color": "#106c57",
+  "lang": "es-DO",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

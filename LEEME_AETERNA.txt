@@ -1,0 +1,18 @@
+aeterna. | ECOSISTEMA EMPRESARIAL 11.0
+
+APERTURA
+Extrae el ZIP y abre index.html o el archivo real HTML. La edición DEMO es independiente y contiene ejemplos ficticios. No la uses para operaciones reales.
+
+ESTRUCTURA
+aeterna es el núcleo estratégico. La pestaña Grupo reúne visión, empresas, arquitectura de mercado, experiencia y validación, recursos compartidos y filosofía. La pestaña Empresa conserva los módulos operativos de El Bien (POS, caja, agenda, CRM, compras, inventario y Kardex, catálogo, marketing, finanzas, metas, analítica y ajustes).
+
+La arquitectura usa tres maestros relacionados por identificadores: macrocategoría -> nicho -> subnicho. Los productos planificados se asocian a un subnicho y a una empresa. El catálogo operativo de cada empresa conserva sus registros previos, con precio y stock por lotes reales. Precio y stock objetivo de los productos planificados no generan ventas ni movimientos de inventario.
+
+Cada unidad tiene una base IndexedDB independiente. El perfil inicial conserva el identificador de El Bien y la base previa si está en el mismo origen y navegador. Antes de cambiar archivos, exporta un respaldo desde la versión que utilizas. El modo local file:// puede tratar archivos de forma distinta según navegador. Si cambia el origen, puedes importar el respaldo de cada empresa desde su área de Datos, después de elegir la empresa correcta.
+
+El portafolio estratégico se almacena localmente de forma separada de los respaldos de cada empresa. Puedes exportar sus tablas en formato JSON desde la visión del grupo. El flujo consolidado suma cobros y egresos del período de las bases que se pudieron leer; no es contabilidad consolidada, no elimina operaciones entre empresas ni incluye saldos iniciales. Las empresas sin operaciones no se presentan como negocios con cifras inventadas. Los recursos compartidos son iniciativas, no transacciones financieras automáticas.
+
+La DEMO utiliza ejemplos ficticios de mercados, empresas e iniciativas; las cifras reales deben provenir de tus registros. No hay nube ni sincronización multiusuario habilitada.
+
+VALIDACIÓN
+Se revisan sintaxis y estructura del archivo y empaquetado. Antes de utilizar con datos reales, comprueba en tu navegador la creación y cambio de empresa, las tablas maestras y la exportación/importación de respaldos.
