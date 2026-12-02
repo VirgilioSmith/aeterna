@@ -19,7 +19,7 @@ const server=http.createServer((req,res)=>{
 });
 const kind=process.env.BROWSER||'chromium';
 const engine=({chromium,firefox,webkit,edge:chromium})[kind];
-const sizes=[[320,568],[360,800],[390,844],[430,932],[568,320],[768,1024],[1024,768],[1280,800],[1440,900],[1920,1080],[2560,1440]];
+const sizes=[[320,568],[360,800],[375,812],[390,844],[430,932],[568,320],[768,1024],[1024,768],[1280,800],[1440,900],[1920,1080],[2560,1440]];
 const results=[];
 async function run(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
@@ -53,6 +53,27 @@ async function run(){
       assert.ok(metrics.active.trim().length>0,'Empty route');
       assert.ok(!metrics.active.includes('Error de visualización'),'Render error');
       assert.ok(Math.max(metrics.scroll,metrics.body)<=metrics.width+2,'Page overflow '+JSON.stringify(metrics).slice(0,120));
+      if(['chora','dashboard'].includes(route)){
+       const summary=page.locator('#view-'+route+' .oken-home-summary');
+       if(width<=1020){
+        await summary.waitFor({state:'visible'});
+        const result=await page.evaluate(id=>{
+         const root=document.getElementById('view-'+id);
+         const summary=root.querySelector('.oken-home-summary');
+         const metrics=root.querySelector(id==='chora'?'.ch-flow-values':'.eb6-cash-metrics');
+         const details=root.querySelector('.oken-home-details');
+         return {labels:Array.from(summary.querySelectorAll('article span'),e=>e.textContent),values:Array.from(summary.querySelectorAll('article strong'),e=>e.textContent),original:Array.from(metrics.children).slice(0,3).map(e=>e.querySelector('strong').textContent.trim()),open:details.open};
+        },route);
+        assert.deepEqual(result.labels,['Ingresos','Egresos','Neto']);
+        assert.deepEqual(result.values,result.original);
+        assert.equal(result.open,false,'Additional information must be initially collapsed');
+        const detail=page.locator('#view-'+route+' .oken-home-details');
+        await detail.locator('summary').click();
+        await page.waitForFunction(id=>document.querySelector('#view-'+id+' .oken-home-details')?.open,route);
+        await detail.locator('summary').click();
+        await page.waitForFunction(id=>document.querySelector('#view-'+id+' .oken-home-details')?.open===false,route);
+       }else assert.equal(await summary.count(),0,'Desktop must retain original layout');
+      }
       if([390,1440].includes(width))await page.screenshot({path:path.join(out,label+'-'+route+'.png'),animations:'disabled'});
      });
     }
