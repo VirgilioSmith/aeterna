@@ -85,6 +85,16 @@ async function run(){
      const audit=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return {violations:r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length,help:v.help})),passes:r.passes.length};});
      fs.writeFileSync(path.join(out,label+'-accessibility.json'),JSON.stringify(audit,null,2));
     });
+    if(width<=1020)await check('mobile menu and POS ticket shortcut',async()=>{
+     await page.evaluate(()=>go('ventas'));
+     const shortcut=page.locator('.oken-mobile-ticket');await shortcut.waitFor({state:'visible'});
+     assert.ok((await shortcut.innerText()).includes('Ticket actual'));
+     await shortcut.click();assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('pos-ticket')),true);
+     await page.locator('#mobile-nav [data-view="more"]').click();
+     await page.locator('#sidetray .oken-menu-close').click();
+     assert.equal(await page.locator('#sidetray').evaluate(el=>el.classList.contains('open')),false);
+     await page.evaluate(()=>go('inventario'));await shortcut.waitFor({state:'hidden'});
+    });
     if(width<=1020)await check('mobile dock stays within viewport',async()=>{
      const b=await page.locator('#mobile-nav').boundingBox();assert.ok(b&&b.y+b.height<=height+1&&b.x>=0&&b.x+b.width<=width+1,'Dock outside viewport');
      const buttons=await page.locator('#mobile-nav button').all();assert.equal(buttons.length,5);
