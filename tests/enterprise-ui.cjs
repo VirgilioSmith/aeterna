@@ -32,6 +32,17 @@ async function run(){
    const check=async(name,fn)=>{try{await fn();results.push({device:label,test:name,pass:true});}catch(e){results.push({device:label,test:name,pass:false,error:String(e.message).slice(0,500)});}};
    try{
     await page.goto(base+'/index.html');await page.waitForFunction(()=>document.querySelector('#mobile-nav .ae-dock-item')&&document.querySelector('.section.active')?.textContent.trim(),{},{timeout:15000});
+    await check('Öken branding and theme persistence',async()=>{
+     assert.ok((await page.title()).startsWith('Öken'));
+     const control=page.locator('#sidebar .oken-appearance select');
+     for(const mode of ['dark','black','light']){
+      await control.evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},mode);
+      assert.equal(await page.locator('html').getAttribute('data-oken-theme'),mode);
+      if(mode==='black')assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)');
+      if([390,1440].includes(width))await page.screenshot({path:path.join(out,label+'-theme-'+mode+'.png'),animations:'disabled'});
+     }
+     assert.equal(await page.evaluate(()=>localStorage.getItem('aeterna.ui.appearance.v1')),'light');
+    });
     const routes=['chora','empresas','mercado','dashboard','inventario','ventas','caja','configuracion'];
     for(const route of routes){
      await check('route '+route,async()=>{
@@ -60,6 +71,10 @@ async function run(){
      const b=await page.locator('#mobile-nav').boundingBox();assert.ok(b&&b.y+b.height<=height+1&&b.x>=0&&b.x+b.width<=width+1,'Dock outside viewport');
      const buttons=await page.locator('#mobile-nav button').all();assert.equal(buttons.length,5);
      for(const btn of buttons){const box=await btn.boundingBox();assert.ok(box&&box.width>=44&&box.height>=44,'Small dock target');}
+    });
+    await check('navigation timing recorded',async()=>{
+     const perf=await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];return {domInteractive:n?.domInteractive,loadEventEnd:n?.loadEventEnd};});
+     assert.ok(Number.isFinite(perf.domInteractive));fs.appendFileSync(path.join(out,kind+'-timing.jsonl'),JSON.stringify({device:label,...perf})+'\\n'.replace('\\n','\n'));
     });
     await check('no uncaught JavaScript errors',async()=>assert.deepEqual(errors,[]));
    }catch(e){results.push({device:label,test:'startup',pass:false,error:String(e.message).slice(0,500)});}
