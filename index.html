@@ -2471,6 +2471,42 @@ body.eb10-signature .ae-record-cards .ae-record-table tbody td:has(> :is(.action
 @media(max-width:360px){
 body.eb10-signature .ae-record-cards .ae-record-table tbody td{grid-template-columns:minmax(0,1fr);gap:3px}
 }
+
+/* aeterna enterprise foundations — only presentation, not finance or persistence. */
+:root{--ae-space-1:4px;--ae-space-2:8px;--ae-space-3:12px;--ae-space-4:16px;--ae-space-6:24px;--ae-focus:#13785a;--ae-control:44px;--ae-border:#dce8df;--ae-text:#244735}
+.ae-skip{position:fixed;top:8px;left:8px;z-index:9999;transform:translateY(-180%);background:#fff;color:#13563e;border:2px solid var(--ae-focus);border-radius:8px;padding:12px 16px;font-weight:700}
+.ae-skip:focus{transform:none}
+body.eb10-signature :is(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--ae-focus);outline-offset:2px}
+body.eb10-signature .workspace:focus{outline:none}
+body.eb10-signature :is(.section.active,.ae-record-region){scroll-margin-top:90px}
+body.eb10-signature :is(.kpi-value,.ch-kpi strong,.num,.eb5-kpi-value,.pos-total){font-variant-numeric:tabular-nums}
+body.eb10-signature .ae-command-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--ae-border);color:var(--ae-text);font-size:15px}
+body.eb10-signature .ae-command-close{min-height:44px;padding:8px 12px;border:1px solid var(--ae-border);background:#fff;color:#205b43;border-radius:9px;font-weight:700}
+body.eb10-signature .cmd-result{min-height:44px}
+body.eb10-signature .ae-record-region{scrollbar-width:thin}
+@media(min-width:1021px){
+body.eb10-signature .ae-scroll-region{max-height:min(70dvh,680px);overflow:auto}
+body.eb10-signature .ae-scroll-region table thead th{position:sticky;top:0;z-index:1;background:#edf4ef}
+body.eb10-signature .ae-scroll-region table tbody tr:hover td{background:#f0f7f2}
+body.eb10-signature .workspace{min-width:0}
+body.eb10-signature .ch-content{width:100%}
+}
+@media(max-width:767px){
+body.eb10-signature .v3-command-back.open{padding:0!important;align-items:stretch!important;justify-content:stretch!important}
+body.eb10-signature .v3-command{width:100%!important;max-width:100%!important;height:var(--ae-vh)!important;max-height:var(--ae-vh)!important;border-radius:0!important;margin:0!important;padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}
+body.eb10-signature .cmd-hdr{flex:0 0 auto}
+body.eb10-signature #v3-command-results{flex:1 1 auto;min-height:0;overflow:auto!important}
+body.eb10-signature .cmd-footer{display:none}
+body.eb10-signature .v3-command #v3-command-input{min-width:0;width:100%}
+body.eb10-signature .v3-command .cmd-hdr kbd{display:none}
+body.eb10-signature .topbar :is(#command-trigger,#eb6-notify){min-width:44px!important;min-height:44px!important}
+body.eb10-signature :is(.pos-product,.pos-finish,.reg-choice){touch-action:manipulation}
+body.eb10-signature .pos-product{min-height:56px}
+body.eb10-signature .pos-finish{min-height:50px!important}
+}
+@media(prefers-reduced-motion:reduce){
+body.eb10-signature *,body.eb10-signature *::before,body.eb10-signature *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
 </style>
 <script id="aeterna-mobile-runtime-11-1">
 (function(){
@@ -2489,6 +2525,9 @@ function dock(){
 const previousNav=renderNav;renderNav=function(){const r=previousNav.apply(this,arguments);dock();return r;};dock();
 const cardMedia=matchMedia('(max-width:767px)');
 const tablePreferences=new Map();
+try{const saved=JSON.parse(localStorage.getItem('aeterna.ui.recordViews.v1')||'[]');if(Array.isArray(saved))for(const pair of saved.slice(-100))if(Array.isArray(pair)&&typeof pair[0]==='string'&&['table','cards'].includes(pair[1]))tablePreferences.set(pair[0],pair[1]);}catch(_){}
+function saveRecordPreferences(){try{localStorage.setItem('aeterna.ui.recordViews.v1',JSON.stringify(Array.from(tablePreferences).slice(-100)));}catch(_){}}
+
 function annotate(){
  const active=document.querySelector('.section.active');if(!active)return;
  for(const el of active.querySelectorAll('.tablewrap,.ch-scroll,.scrollblock')){
@@ -2531,16 +2570,45 @@ function annotate(){
    button.setAttribute('aria-pressed',String(!cards));
    wrapper.setAttribute('aria-label',cards?'Registros en tarjetas':'Tabla desplazable horizontalmente');
   };
-  button.onclick=()=>{tablePreferences.set(key,wrapper.classList.contains('ae-record-cards')?'table':'cards');apply();};
+  button.onclick=()=>{tablePreferences.set(key,wrapper.classList.contains('ae-record-cards')?'table':'cards');saveRecordPreferences();apply();};
   apply();
  });
 }
 cardMedia.addEventListener('change',()=>{document.querySelectorAll('.ae-record-region').forEach(el=>{if(!cardMedia.matches)el.setAttribute('aria-label','Tabla desplazable horizontalmente');});schedule();});
 let scheduled=false;function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;annotate();});}
 const previousRender=render;render=function(){const r=previousRender.apply(this,arguments);schedule();return r;};
-const workspace=document.querySelector('.workspace');if(workspace)new MutationObserver(schedule).observe(workspace,{childList:true,subtree:true});schedule();
+const workspace=document.querySelector('.workspace');
+if(workspace){
+ workspace.id=workspace.id||'ae-main';workspace.tabIndex=-1;
+ const skip=document.createElement('a');skip.className='ae-skip';skip.href='#'+workspace.id;skip.textContent='Ir al contenido principal';document.body.prepend(skip);
+ skip.addEventListener('click',()=>workspace.focus({preventScroll:true}));
+ new MutationObserver(schedule).observe(workspace,{childList:true,subtree:true});
+}
+schedule();
 function viewport(){const vv=window.visualViewport;const height=vv?vv.height:window.innerHeight;root.style.setProperty('--ae-vh',Math.round(height)+'px');const el=document.activeElement;const typing=!!el&&el.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]');document.body.classList.toggle('ae-keyboard',media.matches&&typing&&window.innerHeight-height>120);}
 window.visualViewport?.addEventListener('resize',viewport,{passive:true});window.addEventListener('resize',viewport,{passive:true});document.addEventListener('focusin',viewport);document.addEventListener('focusout',()=>requestAnimationFrame(viewport));viewport();
+// Preserve the existing global command actions; improve navigation and focus only.
+const commandBack=document.getElementById('v3-command-back');
+const commandInput=document.getElementById('v3-command-input');
+const commandPanel=commandBack?.querySelector('.v3-command');
+let commandOrigin=null;
+if(commandPanel&&commandInput){
+ commandInput.setAttribute('aria-label','Buscar módulos, productos o acciones');
+ commandPanel.insertAdjacentHTML('afterbegin','<div class="ae-command-heading"><strong>Buscar en aeterna</strong><button type="button" class="ae-command-close" aria-label="Cerrar búsqueda">Cerrar</button></div>');
+ commandPanel.querySelector('.ae-command-close').addEventListener('click',()=>closeCommand());
+ const priorOpenCommand=openCommand,priorCloseCommand=closeCommand;
+ openCommand=function(){commandOrigin=document.activeElement;const result=priorOpenCommand.apply(this,arguments);return result;};
+ closeCommand=function(){const wasOpen=commandBack.classList.contains('open');const result=priorCloseCommand.apply(this,arguments);if(wasOpen&&commandOrigin?.isConnected)commandOrigin.focus({preventScroll:true});commandOrigin=null;return result;};
+ document.addEventListener('keydown',event=>{
+  if(!commandBack.classList.contains('open'))return;
+  if(event.key==='Escape'){event.preventDefault();closeCommand();return;}
+  if(event.key!=='Tab')return;
+  const items=Array.from(commandPanel.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href],[tabindex="0"]')).filter(el=>el.getClientRects().length);
+  if(!items.length)return;
+  if(event.shiftKey&&document.activeElement===items[0]){event.preventDefault();items.at(-1).focus();}
+  else if(!event.shiftKey&&document.activeElement===items.at(-1)){event.preventDefault();items[0].focus();}
+ },true);
+}
 function warn(message){let el=document.querySelector('.ae-storage-warning');if(!el){el=document.createElement('div');el.className='ae-storage-warning';el.setAttribute('role','alert');document.querySelector('.topbar')?.after(el);}el.textContent=message;}
 document.addEventListener('aeterna-storage-blocked',()=>warn('La base local está bloqueada por otra pestaña. Cierra las demás pestañas y recarga antes de operar.'));
 document.addEventListener('aeterna-storage-versionchange',()=>warn('La base local cambió en otra pestaña. Recarga esta página antes de guardar.'));
