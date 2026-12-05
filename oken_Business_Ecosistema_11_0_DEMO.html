@@ -12,7 +12,7 @@
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <style>
-/* EL BIEN. V6 · FINTECH NAVIGATION / OPERATIONS / POS / ROI / ANALYTICS */
+/* Öken V6 · FINTECH NAVIGATION / OPERATIONS / POS / ROI / ANALYTICS */
 :root{--accent:#0f7768;--accent2:#38b698;--ink:#1b3540;--bg:#f5f7f8;--glass:rgba(255,255,255,.91);--sub:#617780;--line:#e4eaed;--r:21px}
 .scene{background:radial-gradient(ellipse 45% 38% at 6% 0%,#e2f0ed 0%,transparent 88%),radial-gradient(ellipse 44% 54% at 94% 10%,#eef4fb 0%,transparent 85%),#f6f8fa}
 .app{grid-template-columns:252px minmax(0,1fr);gap:13px;padding:13px}
@@ -47,11 +47,11 @@
 @media(prefers-reduced-motion:reduce){.eb6-navlink,.eb6-chevron{transition:none}}
 
 </style>
-<!-- EL BIEN 7.0: flow visual -->
+<!-- Öken 7.0: flow visual -->
 <style id="eb7-flow-style">
-/* EL BIEN BUSINESS OS 7 · navegación basada en los patrones del CSS de Vive el Hoy
+/* Öken BUSINESS OS 7 · navegación basada en los patrones del CSS de Vive el Hoy
    (superficies Liquid Glass, selección suave, carril de iconos y dock flotante).
-   Se adapta a los módulos y acento propios de El Bien. */
+   Se adapta a los módulos y acento propios de Öken */
 :root{--eb7-teal:#12856e;--eb7-deep:#153d37;--eb7-soft:#e9f7f0;--eb7-rail:#ffffffd9;--eb7-border:#ffffffda}
 body.eb7-flow{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--accent:#15836e;--accent2:#4ab9a0;background:#f1f5f7}
 body.eb7-flow .scene{background:radial-gradient(ellipse 42% 54% at 0% 0%,#dcefee 0,transparent 83%),radial-gradient(ellipse 34% 35% at 100% 0%,#edf0fa 0,transparent 90%),#f2f6f7}
@@ -186,7 +186,7 @@ body.eb7-flow .eb7-product-kardex h4{font-size:14px;margin:0 0 10px;color:#285b4
 
 </style>
 <style id="eb8-retail-studio-css">
-/* EL BIEN 8.0 — RETAIL STUDIO / intentionally distinct from prior V7 styling */
+/* Öken 8.0 — RETAIL STUDIO / intentionally distinct from prior V7 styling */
 :root{--eb8-ink:#142a2c;--eb8-muted:#6d8384;--eb8-deep:#092f31;--eb8-emerald:#087765;--eb8-slate:#f0f6f5;--eb8-outline:#dce8e5}
 body.eb8-studio{background:#eaf1f0;--ink:#173134;--muted:#738588;--accent:#168d7c;--line:#dfe9e7;font-family:Inter,ui-sans-serif,-apple-system,system-ui,sans-serif}
 body.eb8-studio .scene{background:radial-gradient(ellipse 68% 55% at 9% 0%,#d5e8e2 0,transparent 86%),radial-gradient(ellipse 70% 70% at 85% 80%,#dae7ec 0,transparent 90%),#eef3f3}
@@ -351,7 +351,7 @@ body.eb8-studio .eb8-pos-view .pos-status{margin:9px 0 11px}
 
 </style>
 <style id="eb9-lux-style">
-/* EL BIEN · LUXURY NAVIGATION & CONFIGURATION / reference-scale design 9.0 */
+/* Öken · LUXURY NAVIGATION & CONFIGURATION / reference-scale design 9.0 */
 :root{--eb9-deep:#063e34;--eb9-accent:#0b6b58;--eb9-bright:#13a37e;--eb9-mint:#e6f6f1;--eb9-glass:rgba(255,255,255,.90);--eb9-page:#f6faf9;--eb9-line:#e2ebe7;--eb9-ink:#0f2c24;--eb9-secondary:#6b7c78}
 body.eb9-lux{background:var(--eb9-page);--accent:var(--eb9-accent);--accent2:#2aab90;--ink:var(--eb9-ink);--muted:var(--eb9-secondary);font-size:14px}
 body.eb9-lux .scene{background:radial-gradient(ellipse 42% 43% at 3% 0%,#d9eee7 0,transparent 83%),radial-gradient(ellipse 41% 49% at 95% 83%,#dfeae6 0,transparent 90%),#f6faf9}
@@ -488,7 +488,7 @@ body.eb9-lux.eb9-dense .eb9-config-actionlist button{min-height:43px}
 <div class="notify" id="toast" role="status"></div><input type="file" id="import-file" accept="application/json,.json" hidden>
 <script>
 'use strict';
-/* EL BIEN · ERP LOCAL FIRST 2.0 — sin dependencias externas, sin Google Sheets. */
+/* Öken · ERP LOCAL FIRST 2.0 — sin dependencias externas, sin Google Sheets. */
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const val=(id)=>$(id)?.value??'';
@@ -507,15 +507,26 @@ const monthStart=(y,m)=>`${y}-${String(m+1).padStart(2,'0')}-01`;
 const isoDate=(y,m,day)=>`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
 const lastDay=(y,m)=>new Date(y,m+1,0).getDate();
 const dateText=s=>s?new Date(s+'T12:00:00').toLocaleDateString('es-DO',{day:'2-digit',month:'short',year:'numeric'}):'—';
-/* aeterna – separate strategic registry and autonomous operational databases. */
+/* Öken – separate strategic registry and autonomous operational databases. */
+/* Öken: persistent schema identifiers retained for compatibility with previously saved records. Do not rename without a verified migration. */
+const OKEN_STORAGE=Object.freeze({
+  "databaseDemo": "elBienERP_DEMO_60",
+  "backupFormat": "elBienERP-local",
+  "draftDemo": "elbien_pos_draft_v6_demo",
+  "density": "elBien.ui.density",
+  "compactNav": "elbien-ui-compact-navigation",
+  "retailPrefs": "elbien-8-ui",
+  "parkedTickets": "elbien8-parked",
+  "navDensity": "elbien9-density"
+});
 const CHORA_DEMO=true;
-const CHORA_BASE_DB="elBienERP_DEMO_60";
+const CHORA_BASE_DB=OKEN_STORAGE.databaseDemo;
 const CHORA_KEY='chora.group.v1.'+(CHORA_DEMO?'demo':'real');
 const CHORA_SESSION=CHORA_KEY+'.active';
 const CHORA_ROUTE=CHORA_KEY+'.route';
 const choraId=()=>globalThis.crypto?.randomUUID?.()||('id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
 function choraInitial(){
- const base={id:'base',name:'El Bien.',nicheId:'',subId:'',stage:'Operativa',description:'Empresa inicial del ecosistema',customer:'',need:'',emotion:'',promise:'',evidence:'',next:'',sustain:'',shared:'',owner:''};
+ const base={id:'base',name:'Öken',nicheId:'',subId:'',stage:'Operativa',description:'Empresa inicial del ecosistema',customer:'',need:'',emotion:'',promise:'',evidence:'',next:'',sustain:'',shared:'',owner:''};
  const r={version:1,companies:[base],macros:[],niches:[],subs:[],products:[],resources:[]};
  if(!CHORA_DEMO)return r;
  r.macros=[['m1','Ropa y Moda'],['m2','Tecnología'],['m3','Salud y Bienestar'],['m4','Alimentación y Bebidas'],['m5','Deportes y Equipos de Ejercicio']].map(([id,name])=>({id,name,description:'Ejemplo de mercado',stage:'Activo'}));
@@ -544,7 +555,7 @@ const navTitle=Object.fromEntries(navGroups.flatMap(g=>g.items.map(i=>[i[0],i[2]
 function toast(t,bad=false){$('toast').textContent=t;$('toast').style.background=bad?'#ad4e66':'#23365bea';$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3600)}
 function confirmAction(msg,fn){if(window.confirm(msg))fn()}
 function deep(x){return JSON.parse(JSON.stringify(x))}
-async function openDb(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB unavailable'));return}const request=indexedDB.open(DBNAME,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE)};let settled=false;request.onblocked=()=>{settled=true;document.dispatchEvent(new Event('aeterna-storage-blocked'));reject(Error('La base está bloqueada por otra pestaña.'));};request.onsuccess=()=>{const conn=request.result;if(settled){conn.close();return;}settled=true;conn.onversionchange=()=>{conn.close();db=null;storageMode='unavailable';document.dispatchEvent(new Event('aeterna-storage-versionchange'));};resolve(conn);};request.onerror=()=>{settled=true;reject(request.error)}})}
+async function openDb(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB unavailable'));return}const request=indexedDB.open(DBNAME,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE)};let settled=false;request.onblocked=()=>{settled=true;document.dispatchEvent(new Event('oken-storage-blocked'));reject(Error('La base está bloqueada por otra pestaña.'));};request.onsuccess=()=>{const conn=request.result;if(settled){conn.close();return;}settled=true;conn.onversionchange=()=>{conn.close();db=null;storageMode='unavailable';document.dispatchEvent(new Event('oken-storage-versionchange'));};resolve(conn);};request.onerror=()=>{settled=true;reject(request.error)}})}
 async function dbRead(){return new Promise((res,rej)=>{let r=db.transaction(STORE,'readonly').objectStore(STORE).get('main');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function dbWrite(obj){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);let nextRevision=0,conflict=false;const req=store.get('main');req.onsuccess=()=>{const current=req.result;const actual=n(current?.revision),expected=n(obj.revision);if(current&&actual!==expected){conflict=true;tx.abort();return}nextRevision=expected+1;store.put({...obj,revision:nextRevision},'main')};req.onerror=()=>tx.abort();tx.oncomplete=()=>resolve(nextRevision);tx.onerror=()=>reject(tx.error||Error('Falló la transacción local'));tx.onabort=()=>reject(Error(conflict?'La base fue modificada por otra pestaña. Recarga antes de volver a guardar.':'Transacción cancelada. No se guardaron cambios.'))})}
 function migrate(obj){const base=defaults();if(!obj||typeof obj!=='object')return base;const merged={...base,...obj,settings:{...base.settings,...(obj.settings||{})}};for(const k of ['catalogo','compras','ventas','egresos','clientes','metas','campanas','anuncios','ajustes','stockMovements','audit'])if(!Array.isArray(merged[k]))merged[k]=[];
@@ -602,7 +613,7 @@ const moneyKpi=(a)=>Number.isFinite(a)?'RD$ '+compact(a):'N/D';
 function fieldSearch(){return `<label class="searchwrap"><span class="field">Buscar</span><input id="list-search" class="input" placeholder="Producto, código o referencia..." value="${safe(window.listTerm||'')}"></label>`}
 function filteredRowsByTerm(rows,props){const q=(window.listTerm||'').toLowerCase();return !q?rows:rows.filter(x=>props.some(k=>String(x[k]||'').toLowerCase().includes(q)))}
 function getAlerts(){let items=[];for(const p of invAggregate()){if(p.activo!==false&&p.qty<=n(p.minStock))items.push({title:'Stock crítico · '+p.nombre,desc:`${p.qty} disponibles; umbral ${p.minStock}. Revisar reposición.`,severity:p.qty===0?'danger':'warning',view:'inventario'});if(p.qty>0&&p.costo===0&&p.value===0)items.push({title:'Producto sin costo verificado',desc:p.nombre+' requiere costo real por lote.',severity:'warning',view:'catalogo'});}const backlog=state.ventas.filter(v=>v.is_agendada&&v.estado!=='Anulada'&&v.estado_entrega!=='Entregada'&&v.estado_entrega!=='Cancelada'&&v.fecha_entrega&&v.fecha_entrega<today());if(backlog.length)items.push({title:`${backlog.length} entregas vencidas`,desc:'Órdenes que requieren seguimiento logístico.',severity:'danger',view:'agenda'});const due=activeSales().filter(v=>round(n(v.total)-n(v.cobrado??v.total))>0);if(due.length)items.push({title:`${due.length} ventas pendientes de cobro`,desc:`Saldo por cobrar: ${mon(sum(due,v=>v.total-n(v.cobrado??v.total)))}`,severity:'warning',view:'ventas'});return items.slice(0,6)}
-/* EL BIEN — DIRECCIÓN GENERAL / CAPA EJECUTIVA; sobre los datos locales existentes */
+/* Öken — DIRECCIÓN GENERAL / CAPA EJECUTIVA; sobre los datos locales existentes */
 let executiveLens='resultado',executiveFiltersOpen=false;
 function execCompare(a,b,label,invert=false){
  const d=delta(a,b),nice=d!==null&&(invert?d<=0:d>=0);
@@ -720,8 +731,8 @@ let posSearch='',posCategory='ALL';
 function posProductHTML(p){const q=stock(p.id),can=q>0&&p.activo!==false;const initials=(p.nombre||'P').trim().slice(0,2).toUpperCase();const low=q<=n(p.minStock);return `<button class="pos-product ${!can?'soldout':''}" ${can?'':'disabled'} data-action="pos-quick-add" data-id="${safe(p.id)}" title="${safe(p.nombre)}"><span class="pos-product-icon">${safe(initials)}</span><span class="pos-product-main"><strong>${safe(p.nombre)}</strong><small>${safe(p.sku||p.categoria||'Sin código')} · ${q} disponibles</small></span><span class="pos-product-end"><strong>${mon(p.precio)}</strong><small class="${low?'warn':''}">${q===0?'Agotado':low?'Stock bajo':'Disponible'}</small></span></button>`}
 function renderPOSProducts(){const wrap=$('pos-products');if(!wrap)return;const q=posSearch.toLowerCase().trim();const prods=activeProducts().filter(p=>(posCategory==='ALL'||p.categoria===posCategory)&&[p.nombre,p.sku,p.categoria,p.grupo,p.marca].some(t=>String(t||'').toLowerCase().includes(q))).sort((a,b)=>stock(b.id)-stock(a.id)||a.nombre.localeCompare(b.nombre));wrap.innerHTML=prods.length?prods.map(posProductHTML).join(''):`<div class="empty pos-empty"><strong>No encontramos artículos</strong><p>Prueba otra búsqueda, crea un producto o recibe inventario.</p><button class="btn" data-action="open-product">＋ Nuevo producto</button></div>`;const c=$('pos-count-results');if(c)c.textContent=prods.length+' productos';}
 function posAppend(productId,quantity=1,price=null){const p=product(productId);if(!p||p.activo===false)throw Error('Producto no disponible');const wanted=quantity+sum(cart.filter(x=>x.productoId===productId),x=>x.cantidad);if(wanted>stock(productId))throw Error('Stock insuficiente: quedan '+Math.max(0,stock(productId)-sum(cart.filter(x=>x.productoId===productId),x=>x.cantidad))+' unidades');const real=price===null?n(p.precio):n(price);if(real<n(p.precio)*(1-n(p.descuentoMax)/100)-.01)throw Error('Se excede el descuento máximo del producto');cart.push({productoId:productId,nombre:p.nombre,cantidad:quantity,precio:round(real)});renderCart();savePOSDraft();}
-function savePOSDraft(){try{localStorage.setItem(choraScopedKey('elbien_pos_draft_v6_demo'),JSON.stringify(cart))}catch(e){console.warn('No pudo conservarse borrador POS',e)}}
-function restorePOSDraft(){try{const old=JSON.parse(localStorage.getItem(choraScopedKey('elbien_pos_draft_v6_demo'))||'[]');cart=Array.isArray(old)?old.filter(x=>product(x.productoId)&&n(x.cantidad)>0).map(x=>({...x,cantidad:Math.floor(n(x.cantidad)),precio:round(x.precio)})):[]}catch(e){cart=[]}}
+function savePOSDraft(){try{localStorage.setItem(choraScopedKey(OKEN_STORAGE.draftDemo),JSON.stringify(cart))}catch(e){console.warn('No pudo conservarse borrador POS',e)}}
+function restorePOSDraft(){try{const old=JSON.parse(localStorage.getItem(choraScopedKey(OKEN_STORAGE.draftDemo))||'[]');cart=Array.isArray(old)?old.filter(x=>product(x.productoId)&&n(x.cantidad)>0).map(x=>({...x,cantidad:Math.floor(n(x.cantidad)),precio:round(x.precio)})):[]}catch(e){cart=[]}}
 function renderVentas(){const sales=state.ventas.slice().sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))).filter(v=>eligible(v.fecha)),valid=sales.filter(v=>v.estado!=='Anulada');const collected=sum(valid,v=>v.cobrado??v.total),outstanding=sum(valid,v=>Math.max(0,n(v.total)-n(v.cobrado??v.total)));const categories=[...new Set(activeProducts().map(p=>p.categoria).filter(Boolean))].sort();$('view-ventas').innerHTML=`<div class="os-page-head"><div><span class="overline">VENTAS / CAJA / PEDIDOS</span><h1>Terminal POS<span class="headline-point">.</span></h1><p>Vende rápido. Cada confirmación registra el costo FIFO, el cobro, el cliente y la logística.</p></div><div class="os-head-actions"><span class="live-chip"><span class="pulse"></span> Caja lista</span><button class="btn" data-view="caja">Ver caja y cobros ↗</button></div></div>
 <section class="pos-status"><div><small>VENTAS · PERÍODO ACTIVO</small><strong>${moneyKpi(sum(valid,v=>v.total))}</strong></div><div><small>PEDIDOS</small><strong>${valid.length}</strong></div><div><small>COBROS REGISTRADOS</small><strong>${moneyKpi(collected)}</strong></div><div><small>POR COBRAR</small><strong class="${outstanding>0?'warn':''}">${moneyKpi(outstanding)}</strong></div></section>
 <div class="pos-workspace"><div class="pos-catalog"><div class="pos-workspace-heading"><div><span class="overline">01 / SELECCIÓN</span><h3>Catálogo de venta</h3><p>Un clic para añadir al ticket. También puedes buscar por código.</p></div><button class="btn soft" data-action="open-product">＋ Producto</button></div><div class="pos-search-row"><label class="pos-search-box"><span>⌕</span><input id="pos-search" placeholder="Buscar artículo, SKU, grupo o marca..." autocomplete="off" value="${safe(posSearch)}"></label><select id="pos-category" aria-label="Categoría"><option value="ALL">Todas las categorías</option>${categories.map(c=>`<option value="${safe(c)}" ${posCategory===c?'selected':''}>${safe(c)}</option>`).join('')}</select></div><div class="pos-scan-row"><label><span class="field">CÓDIGO DE BARRAS / SKU</span><input id="pos-scan" class="input" placeholder="Escanea y presiona Enter" autocomplete="off"></label><span class="pos-quiet">Compatible con lectores que escriben como teclado</span></div><div class="pos-result-head"><strong>Artículos disponibles</strong><small id="pos-count-results"></small></div><div id="pos-products" class="pos-products"></div><div class="pos-manual"><div class="pos-manual-caption">AJUSTAR CANTIDAD O PRECIO</div><div class="pos-manual-grid">${select('Producto','s-product',activeProducts().filter(p=>stock(p.id)>0).map(p=>({value:p.id,label:p.nombre})))}${input('Cantidad','s-qty','number',1,{min:1,step:1})}${input('Precio RD$','s-price','number','',{min:0,step:.01})}<button class="btn dark" type="button" data-action="add-sale-item">＋ Añadir</button></div></div></div>
@@ -806,15 +817,15 @@ if(form==='goal'){const objetivo=validateFinitePositive(val('g-target'),'Meta',t
 if(form==='adjust'){const productId=val('adj-product'),qty=validateFinitePositive(val('adj-qty'),'Cantidad'),cost=validateFinitePositive(val('adj-cost')||0,'Costo',true),reason=val('adj-reason').trim(),type=val('adj-type');if(!Number.isInteger(qty)||!reason)throw Error('Cantidad entera y motivo obligatorio');const ok=await change('Ajuste de inventario','inventario',productId,()=>{if(type==='plus'){const lot={id:uid('LOT'),productoId:productId,fecha:today(),cantidad:qty,cantidad_restante:qty,costo:round(cost),origen:'Ajuste: '+reason};state.compras.push(lot);state.stockMovements.push({id:uid('MOV'),fecha:today(),productoId:productId,loteId:lot.id,tipo:'Ajuste positivo',cantidad:qty,motivo:reason})}else{const alloc=fifoAllocate([{productoId, nombre:product(productId)?.nombre,cantidad:qty}]);state.compras=alloc.copied;for(const a of alloc.allocations[0])state.stockMovements.push({id:uid('MOV'),fecha:today(),productoId:productId,loteId:a.loteId,tipo:'Ajuste negativo',cantidad:-a.cantidad,motivo:reason,costo:a.costo})}});if(ok)closeModal();return}
 if(form==='delivery'){const id=window.deliveryId,v=state.ventas.find(x=>x.id===id),next=val('d-state');if(!v||v.estado==='Anulada')throw Error('La orden no está activa');if(v.estado_entrega==='Entregada'&&next!=='Entregada')throw Error('Una entrega finalizada no se puede retroceder sin una devolución formal');const ok=await change('Seguimiento logístico registrado','entrega',id,()=>{v.estado_entrega=next;v.repartidor=val('d-rider');if(next==='Reprogramada')v.fecha_entrega=val('d-date');if(next==='Entregada')v.entregadoEn=new Date().toISOString();v.historial_estados=v.historial_estados||[];v.historial_estados.push({fecha:new Date().toISOString(),estado:next,nota:val('d-note')})});if(ok)closeModal();return}
 if(form==='payment'){const id=window.paymentId,amount=validateFinitePositive(val('pay-amount'),'Cobro'),v=state.ventas.find(x=>x.id===id);if(!v||v.estado==='Anulada')throw Error('Factura no activa');if(amount>round(n(v.total)-n(v.cobrado??v.total)))throw Error('El pago excede el saldo pendiente');const ok=await change('Cobro asociado a factura','cobro',id,()=>{v.cobrado=round(n(v.cobrado??v.total)+amount);v.pagos=v.pagos||[];v.pagos.push({id:uid('PAG'),fecha:today(),metodo:val('pay-method'),referencia:val('pay-reference'),monto:round(amount)});v.estado=round(v.cobrado)>=round(v.total)?'Pagada':'Parcialmente pagada'});if(ok)closeModal();return}
-if(form==='settings'){const company=val('cfg-company').trim()||'El Bien.',fx=validateFinitePositive(val('cfg-fx'),'Tasa USD/DOP'),stockMin=validateFinitePositive(val('cfg-min')||0,'Stock mínimo',true);const ok=await change('Preferencias guardadas','config','local',()=>Object.assign(state.settings,{company,fx,stockMin}));if(ok)closeModal();return}
+if(form==='settings'){const company=val('cfg-company').trim()||'Öken',fx=validateFinitePositive(val('cfg-fx'),'Tasa USD/DOP'),stockMin=validateFinitePositive(val('cfg-min')||0,'Stock mínimo',true);const ok=await change('Preferencias guardadas','config','local',()=>Object.assign(state.settings,{company,fx,stockMin}));if(ok)closeModal();return}
 }
 function openCampaignDetail(id){const c=state.campanas.find(x=>x.id===id);if(!c)return;const ads=state.anuncios.filter(a=>a.campanaId===id);modal('Campaña · '+c.nombre,`<p class="subnote">Estado ${safe(c.estado)} · ${safe(c.objetivo||'Sin objetivo')}</p>${table(['Anuncio','Estado','Invertido','Ventas','ROAS'],ads.map(a=>{let sales=activeSales().filter(v=>v.anuncioId===a.id),rev=sum(sales,saleRevenue),invest=sum(state.egresos.filter(e=>e.anuncioId===a.id),e=>e.monto);return `<tr><td>${safe(a.nombre)}</td><td>${safe(a.estado)}</td><td>${mon(invest)}</td><td>${mon(rev)}</td><td>${invest?(rev/invest).toFixed(2)+'x':'N/D'}</td></tr>`}).join(''))}<div class="formfoot">${actionButton('＋ Crear anuncio','new-ad')}${actionButton('＋ Inversión','spend-campaign')}</div>`);window.campaignInModal=id}
 function cancelSale(id){const v=state.ventas.find(x=>x.id===id);if(!v||v.estado==='Anulada')return;const assignments=(v.detalle||[]).flatMap(d=>d.asignaciones||[]);if(!assignments.length){toast('Esta venta heredada no dispone de asignación FIFO verificable para anulación automática.',true);return}if(!confirm(`Anular la venta ${v.id.slice(0,16)} y restaurar sus lotes FIFO? ${n(v.cobrado??v.total)>0?'Atención: registra aparte el reembolso del importe cobrado.':''}`))return;change('Venta anulada y stock revertido','venta',id,()=>{for(const d of v.detalle)for(const a of d.asignaciones){const lot=state.compras.find(x=>x.id===a.loteId);if(!lot)throw Error('Lote histórico faltante: no se puede revertir');if(n(lot.cantidad_restante)+n(a.cantidad)>n(lot.cantidad))throw Error('La reversión superaría la existencia original del lote');lot.cantidad_restante+=a.cantidad;state.stockMovements.push({id:uid('MOV'),fecha:today(),productoId:d.productoId,loteId:lot.id,ventaId:id,tipo:'Reversión FIFO por anulación',cantidad:a.cantidad,costo:a.costo})}v.estado='Anulada';v.anuladoEn=new Date().toISOString();v.reembolsoPendiente=n(v.cobrado??v.total)>0})}
 /* ═══════ Respaldo, calidad y portabilidad ═══════ */
 function downloadBlob(filename,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-function exportBackup(){const data={format:'elBienERP-local',schema:3,exportedAt:new Date().toISOString(),data:deep(state)};downloadBlob(`El_Bien_respaldo_${today()}.json`,JSON.stringify(data,null,2),'application/json;charset=utf-8')}
+function exportBackup(){const data={format:OKEN_STORAGE.backupFormat,schema:3,exportedAt:new Date().toISOString(),data:deep(state)};downloadBlob(`Öken_respaldo_${today()}.json`,JSON.stringify(data,null,2),'application/json;charset=utf-8')}
 function csvCell(x){return `"${String(x??'').replaceAll('"','""')}"`}
-function exportCSV(name,columns,rows){downloadBlob(`El_Bien_${name}_${today()}.csv`,'\uFEFF'+[columns,...rows].map(row=>row.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8')}
+function exportCSV(name,columns,rows){downloadBlob(`Öken_${name}_${today()}.csv`,'\uFEFF'+[columns,...rows].map(row=>row.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8')}
 function exportAnalytic(){const s=filteredSales();const view=analyticsTab;if(view==='explorador'||view==='rentabilidad'||view==='descomposicion'){const p=prodAggregate();exportCSV('analitica_'+view,['SKU','Producto','Unidades','Ventas','Costo FIFO','Margen bruto'],p.map(x=>[x.id,x.name,x.units,x.rev,x.cost,x.profit]));return}exportCSV('ventas_analiticas',['Fecha','Documento','Cliente','Ventas','Costo FIFO','Campaña'],s.map(v=>[v.fecha,v.id,v.cliente||v.clienteId||'',getRevenue(v),v.costo_fifo,state.campanas.find(c=>c.id===v.campanaId)?.nombre||'']))}
 function renderConfig(){const q=quality(),count=['catalogo','compras','ventas','egresos','clientes','campanas','anuncios','audit'].map(k=>[k,state[k]?.length||0]);const old=(()=>{try{return !!localStorage.getItem(choraScopedKey('nexusERP_backup'))}catch(e){return false}})();$('view-configuracion').innerHTML=head('CENTRO DE DATOS','Datos locales y seguridad','Controla respaldos, restauraciones y auditoría sin conexión a servicios externos.')+
 `<div class="grid g4">${kpi('Base principal',storageMode==='indexeddb'?'IndexedDB':'No disponible','Navegador actual')}${kpi('Versión de datos','3','Esquema local de documento')}${kpi('Registros',sum(count,x=>x[1]),'Incluye auditoría')}${kpi('Problemas detectados',q.length,'Ver calidad de datos')}</div><div class="grid g2 space-top">${panel('Copias de seguridad','Los datos se almacenan solo en este navegador y origen.',`<div class="vstack">${actionButton('↓ Descargar respaldo JSON','export-backup','primary')}${actionButton('↑ Importar y previsualizar JSON','import-backup')}${old?actionButton('Previsualizar respaldo heredado','legacy-preview'):''}${actionButton('↓ Exportar ventas CSV','export-sales')}${actionButton('↓ Exportar inventario CSV','export-stock')}</div><hr class="divider"><p class="subnote">En GitHub Pages cada navegador y dispositivo guarda una base distinta. Para pasar del ordenador al iPhone, descarga JSON e impórtalo en el otro dispositivo. Borrar datos del navegador puede eliminar los registros.</p>`)}${panel('Configuración del negocio','No hay conexión obligatoria con Google Sheets ni inicio de sesión externo.',`<div class="metricrow"><span class="statname">Empresa</span><strong>${safe(state.settings.company)}</strong></div><div class="metricrow"><span class="statname">Moneda base</span><strong>RD$ · DOP</strong></div><div class="metricrow"><span class="statname">Tasa manual USD</span><strong>${fmt(state.settings.fx)} RD$/USD</strong></div><div class="metricrow"><span class="statname">Alertas de calidad</span><strong>${q.length}</strong></div><div class="formfoot">${actionButton('Editar preferencias','open-settings')}</div>`)}</div><div class="space-top">${panel('Bitácora de auditoría','Últimos movimientos confirmados por la base local',table(['Fecha y hora','Acción','Módulo','Referencia'],(state.audit||[]).slice(0,60).map(a=>`<tr><td>${safe(new Date(a.fecha).toLocaleString('es-DO'))}</td><td>${safe(a.action)}</td><td>${safe(a.type)}</td><td>${safe(a.ref?.slice(0,25)||'')}</td></tr>`).join('')||tdEmpty(4,'Sin movimientos registrados aún.')))}</div>`}
@@ -860,7 +871,7 @@ $('quick-register').addEventListener('click',openRegister);$('command-trigger').
 }
 
 /* ======================================================================
-   EL BIEN · RETAIL COMMAND EDITION 4.0
+   Öken · RETAIL COMMAND EDITION 4.0
    Progressive, UI-only enhancement; no data migrations or transaction edits.
    ====================================================================== */
 const ebViewLabels={dashboard:'Dirección del negocio',ventas:'Terminal de venta',caja:'Caja y cuentas por cobrar',inventario:'Inventario y Kardex',catalogo:'Maestro de productos',compras:'Recepción de mercancía',agenda:'Despacho y logística',crm:'Relación con clientes',analitica:'Inteligencia comercial',metas:'Planificación de metas',campanas:'Campañas y retorno',finanzas:'Gastos operativos',configuracion:'Configuración y resguardo'};
@@ -922,8 +933,8 @@ function ebEnhance(){
 }
 const ebRenderBeforeEdition=render;
 render=function(){ebRenderBeforeEdition();try{ebEnhance()}catch(e){console.warn('Retail Command presentation:',e)}};
-try{if(localStorage.getItem('elBien.ui.density')==='compact')document.body.classList.add('eb-compact')}catch(e){}
-document.addEventListener('click',e=>{const btn=e.target.closest('[data-eb-density]');if(!btn)return;document.body.classList.toggle('eb-compact');try{localStorage.setItem('elBien.ui.density',document.body.classList.contains('eb-compact')?'compact':'comfortable')}catch(e){};const label=$('eb-contextbar')?.querySelector('.eb-density-label');if(label)label.textContent=document.body.classList.contains('eb-compact')?'Cómoda':'Compacta';btn.setAttribute('aria-pressed',document.body.classList.contains('eb-compact')?'true':'false');});
+try{if(localStorage.getItem(OKEN_STORAGE.density)==='compact')document.body.classList.add('eb-compact')}catch(e){}
+document.addEventListener('click',e=>{const btn=e.target.closest('[data-eb-density]');if(!btn)return;document.body.classList.toggle('eb-compact');try{localStorage.setItem(OKEN_STORAGE.density,document.body.classList.contains('eb-compact')?'compact':'comfortable')}catch(e){};const label=$('eb-contextbar')?.querySelector('.eb-density-label');if(label)label.textContent=document.body.classList.contains('eb-compact')?'Cómoda':'Compacta';btn.setAttribute('aria-pressed',document.body.classList.contains('eb-compact')?'true':'false');});
 document.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.repeat)return;
  const tag=document.activeElement?.tagName||'';const editing=['INPUT','SELECT','TEXTAREA'].includes(tag)||document.activeElement?.isContentEditable;
@@ -945,7 +956,7 @@ async function eb5SeedDemo(){
  ['Agua Mineral 500 ml','AGU-500','Complementos','Agua',55,25],['Snacks Premium 120 g','SNK-120','Complementos','Snacks',180,92]
  ];
  const clients=[['Colmado La Esquina','José','8095550142'],['Restaurante Brisa','Ana','8095550187'],['Eventos del Caribe','Mario','8295550214'],['Mini Market Cibao','Elena','8495550270'],['Bar La Terraza','Luis','8095550131'],['Comercial Mar Azul','Rosa','8295550267']];
- state.settings.company='El Bien. · DEMO';
+ state.settings.company='Öken · DEMO';
  state.catalogo=names.map((x,i)=>({id:'DEMO-P'+String(i+1).padStart(2,'0'),nombre:x[0],sku:x[1],nicho:'Bebidas y acompañantes',grupo:x[2],categoria:x[3],precio:x[4],costo:x[5],minStock:i%4===0?18:8,activo:true,descuentoMax:10,marca:'Ejemplo'}));
  state.clientes=clients.map((x,i)=>({id:'DEMO-C'+(i+1),nombre:x[0],contacto:x[1],telefono:x[2],email:'',credito:40000,estado:'Activo'}));
  state.compras=state.catalogo.map((p,i)=>({id:'DEMO-L'+String(i+1).padStart(2,'0'),productoId:p.id,fecha:isoDay(-110-i),cantidad:80,cantidad_restante:80,costo:p.costo,proveedor:'Distribuidora Ejemplo'}));
@@ -990,7 +1001,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
 
 </style>
 <style id="business-os-v3">
-/* EL BIEN. BUSINESS OS V3 · PC FIRST. All local, no external resources. */
+/* Öken BUSINESS OS V3 · PC FIRST. All local, no external resources. */
 :root{--ink:#162139;--accent:#6578e8;--accent2:#79d2cb;--bg:#f3f5f8;--glass:#fff;--stroke:#e2e7ef;--line:#e4eaf2;--shadow:0 14px 50px rgba(38,56,101,.06);--muted:#7e8aa0;--sub:#60708b;--r:22px}
 body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f4f6f9;color:#14233c}.scene{background:radial-gradient(circle at 95% 0%,#e9edfc 0%,transparent 42%),radial-gradient(circle at 40% 100%,#dcefeb 0%,transparent 38%),#f4f6f9}
 .app.v3-app{grid-template-columns:268px minmax(0,1fr);gap:0;padding:0;min-height:100vh}.v3-app .sidebar{position:sticky;top:0;height:100vh;border-radius:0;border:0;background:#101d34;box-shadow:none;padding:22px 13px 16px;color:white;backdrop-filter:none}.v3-app .brand{padding:6px 10px 22px;gap:12px}.v3-app .brandmark{width:42px;height:42px;background:linear-gradient(135deg,#7d8cf9,#5576d1 65%,#3a9f9b);border-radius:14px;font-size:25px;letter-spacing:-2px;box-shadow:0 9px 25px #637bee35}.v3-app .brandmark span{color:#a4e5ca;margin-left:1px}.v3-app .brand h1{color:#fff;font-size:22px;letter-spacing:-1.1px}.branddot{color:#8cdbd0}.v3-app .brand small{font-size:8px;color:#90a7c8;letter-spacing:1px}.workspace-stamp{display:flex;align-items:center;gap:10px;margin:0 7px 16px;border:1px solid #334363;background:#202e47;border-radius:13px;padding:10px}.workspace-stamp>div{display:flex;flex-direction:column;gap:3px;flex:1}.workspace-stamp strong{font-size:11px}.workspace-stamp small{color:#9bacbf;font-size:9px}.workspace-stamp .down{color:#94a6bb}.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:#55d1b7;box-shadow:0 0 0 5px #55d1b719}.v3-app .nav-register{display:flex;align-items:center;gap:10px;border:1px solid #aebcff4a;border-radius:14px;background:#e8edff;color:#334bb7;padding:12px 13px;font-size:12px;font-weight:850;width:calc(100% - 14px);margin:0 7px 14px;box-shadow:0 4px 15px #070e1b19}.nav-register .reg-plus{display:grid;place-items:center;border-radius:10px;color:#fff;background:#5a6cdd;width:25px;height:25px}.nav-register .shortcut{color:#8e9cc8;margin-left:auto;font-size:9px}.v3-app .navscroll{padding:0 4px}.v3-app .navcap{font-size:9px;margin:21px 12px 9px;color:#798ca9;letter-spacing:1.35px}.v3-app .navbtn{padding:12px 14px;color:#a4b3cc;border-radius:12px;font-size:12px;font-weight:650;gap:12px}.v3-app .navbtn:hover{background:#22324d;color:white}.v3-app .navbtn.active{background:#253854;color:white;box-shadow:none;border-left:3px solid #a0e4d3;padding-left:11px}.v3-app .navico{color:#a6b6d9;font-size:17px;width:20px}.v3-app .navbtn.active .navico{color:#8fdbc9}.nav-hotkey{font-size:8px;color:#8de4cb;margin-left:auto;border:1px solid #4e6c7e;border-radius:6px;padding:3px 4px}.v3-app .footnav{border-top:1px solid #2b3b55;padding:13px 5px 0}.v3-app .side-settings{border:0;background:transparent;color:#a8b9cd;display:flex;gap:12px;align-items:center;font-size:12px;font-weight:700;padding:11px 9px;width:100%;text-align:left;cursor:pointer}.v3-app .localtag{margin-top:12px;background:#1e3042;color:#b2c4d8;border:1px solid #2b4655;font-size:9px}.v3-app .localtag .dot{width:6px;height:6px;flex-shrink:0}
@@ -1015,7 +1026,7 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;ba
 <style>
 
 /* ================================================================
-  EL BIEN · RETAIL COMMAND 4.0
+  Öken · RETAIL COMMAND 4.0
   Design research synthesis: priority cues (Business Central),
   retail speed (Shopify POS), offline POS (Odoo), case-aware readiness
   (specialty liquor POS). Original operations remain unchanged.
@@ -1168,9 +1179,9 @@ body.eb-compact .eb-flow{padding:12px}
 @media(prefers-reduced-motion:reduce){.eb-flow-grid button,.pos-product{transition:none!important}}
 
 </style>
-<!-- El Bien · Business OS 5.0: actualización de vistas operativas -->
+<!-- Öken · Business OS 5.0: actualización de vistas operativas -->
 <style>
-/* EL BIEN · V5 / OPERATIONS, INVENTORY & ADVANCED BI */
+/* Öken · V5 / OPERATIONS, INVENTORY & ADVANCED BI */
 .eb5-shell{--eb5-ink:#17333c;--eb5-muted:#7d929b;--eb5-line:#e2ebee;--eb5-tint:#f3f8f7;--eb5-teal:#0d7767;--eb5-lime:#b8eedb;color:var(--eb5-ink);display:flex;flex-direction:column;gap:16px;padding:5px 0 40px;max-width:1850px;margin:0 auto;min-width:0}
 .eb5-shell *{box-sizing:border-box}
 .eb5-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:10px 2px 5px;min-width:0}
@@ -1229,7 +1240,7 @@ body.eb-compact .eb-flow{padding:12px}
 .eb5-demo-banner{background:#fff4de;border:1px solid #f4dcb5;color:#986d27;font-size:10px;letter-spacing:.8px;font-weight:900;border-radius:10px;padding:10px 14px;margin:0 0 12px;text-align:center}
 </style>
 <script>
-/* EL BIEN · BUSINESS OS 5.0 — Agenda / Inventario / BI. Extensión local-first.
+/* Öken · BUSINESS OS 5.0 — Agenda / Inventario / BI. Extensión local-first.
    No se cambian FIFO, POS, transacciones ni registros históricos. */
 'use strict';
 
@@ -1509,7 +1520,7 @@ document.addEventListener('click',async e=>{
   if(a==='analytics-export'){exportAnalytic();return}
   if(a==='analytics-pos'){go('ventas');return}
   if(a==='analytics-open-inv'){go('inventario');return}
- }catch(err){console.error('El Bien 5.0 action',err);toast(err.message||'No se pudo completar la acción',true)}
+ }catch(err){console.error('Öken 5.0 action',err);toast(err.message||'No se pudo completar la acción',true)}
 });
 
 document.addEventListener('change',e=>{
@@ -1572,7 +1583,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-eb-action=
 
 </script>
 <script>
-/* EL BIEN · BUSINESS OS 6.0 · Navegación Vive / Operaciones / Marketing / POS / Visuales.
+/* Öken · BUSINESS OS 6.0 · Navegación Vive / Operaciones / Marketing / POS / Visuales.
    Capa evolutiva sobre 5.0. Mantiene IndexedDB, import/export, ventas, FIFO y cálculos base. */
 'use strict';
 const EB6_ICONS={
@@ -1666,14 +1677,14 @@ eb6InstallNav();
 
 </script>
 <script id="eb7-kardex-navigation">
-/* EL BIEN · 7.0 — Vista Kardex auditable y navegación Flow.
+/* Öken · 7.0 — Vista Kardex auditable y navegación Flow.
    No altera las transacciones, la asignación FIFO ni el esquema de datos existente. */
 (function(){
 'use strict';
 if(document.body.classList.contains('eb7-flow')) return;
 document.body.classList.add('eb7-flow');
 let eb7Compact=false;
-try { eb7Compact=localStorage.getItem('elbien-ui-compact-navigation')==='1'; }catch(_){}
+try { eb7Compact=localStorage.getItem(OKEN_STORAGE.compactNav)==='1'; }catch(_){}
 const eb7OpenGroups={};
 const eb7K={product:'ALL',tipo:'ALL',from:'',to:'',term:''};
 const eb7Arrow='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
@@ -1767,7 +1778,7 @@ eb5InvDetail=function(scope){
  return base+`<section class="eb7-card eb7-inv-preview"><div class="eb7-kardex-head"><div><span class="eb5-tiny-label">AUDITORÍA FIFO · ACCESO RÁPIDO</span><h3>Últimos movimientos de Kardex</h3><p>Un resumen de entradas y salidas; abre el Kardex completo para consultar saldos, filtros y documentos.</p></div><button class="btn primary" type="button" data-eb7-action="open-kardex">Abrir Kardex completo ↗</button></div>${eb7LedgerTable(last,{compact:true})}</section>`;
 };
 const eb7ExportBase=eb5ExportInv;
-eb5ExportInv=function(){if(invTab!=='kardex')return eb7ExportBase();const {rows}=eb7KScope(eb5InvScope());exportCSV('El_Bien_Kardex_Auditable',['Fecha','Movimiento','SKU','Producto','Categoría','Nicho','Grupo','Entrada','Salida','Saldo','Saldo_inferido','Costo_unitario','Valor_movimiento','Lote','Venta','Motivo','Referencia'],rows.map(x=>[x.fecha,x.tipo||'',x.sku,x.productName,x.categoria,x.nicho,x.grupo,x.qty>0?x.qty:0,x.qty<0?-x.qty:0,x.balance??'',x.openingUnknown?'Sí':'No',x.unitCost??'',x.amount??'',x.loteId||'',x.ventaId||'',x.motivo||'',x.reference]));};
+eb5ExportInv=function(){if(invTab!=='kardex')return eb7ExportBase();const {rows}=eb7KScope(eb5InvScope());exportCSV('Kardex_Auditable',['Fecha','Movimiento','SKU','Producto','Categoría','Nicho','Grupo','Entrada','Salida','Saldo','Saldo_inferido','Costo_unitario','Valor_movimiento','Lote','Venta','Motivo','Referencia'],rows.map(x=>[x.fecha,x.tipo||'',x.sku,x.productName,x.categoria,x.nicho,x.grupo,x.qty>0?x.qty:0,x.qty<0?-x.qty:0,x.balance??'',x.openingUnknown?'Sí':'No',x.unitCost??'',x.amount??'',x.loteId||'',x.ventaId||'',x.motivo||'',x.reference]));};
 
 const eb7ViewProductBase=viewProduct;
 viewProduct=function(id){eb7ViewProductBase(id);const root=$('modal-content');if(!root)return;const scope={selectedIds:new Set([id]),selected:[invAggregate().find(x=>x.id===id)].filter(Boolean)};const data=eb7KScope(scope),diagnostic=data.diagnostics.get(id);const extra=`<section class="eb7-product-kardex"><h4>Kardex individual · saldo por movimiento</h4>${diagnostic?.incomplete?`<p class="eb7-k-warning" style="margin:0 0 9px">Saldo inicial reconstruido: ${eb7Qty(diagnostic.opening)} unidades. Revisar históricos pendientes.</p>`:''}${eb7LedgerTable(data.rows.slice(0,12),{compact:true})}<div class="eb7-kardex-footer"><span>Últimos 12 movimientos del producto.</span><button type="button" class="btn soft" data-eb7-action="filter-product" data-id="${safe(id)}">Ver historial completo ↗</button></div></section>`;
@@ -1777,7 +1788,7 @@ viewProduct=function(id){eb7ViewProductBase(id);const root=$('modal-content');if
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-eb7-action]');if(!b)return;
  const action=b.dataset.eb7Action;
- if(action==='compact'){eb7Compact=!eb7Compact;try{localStorage.setItem('elbien-ui-compact-navigation',eb7Compact?'1':'0')}catch(_){}renderNav();return}
+ if(action==='compact'){eb7Compact=!eb7Compact;try{localStorage.setItem(OKEN_STORAGE.compactNav,eb7Compact?'1':'0')}catch(_){}renderNav();return}
  if(action==='nav-group'){const i=Number(b.dataset.group);eb7OpenGroups[i]=!(eb7OpenGroups[i]!==false);renderNav();return}
  if(action==='open-kardex'){invTab='kardex';render();document.getElementById('eb7-kardex-panel')?.scrollIntoView({block:'start',behavior:'smooth'});return}
  if(action==='filter-product'){eb5InvFilter={nicho:'ALL',grupo:'ALL',categoria:'ALL',estado:'ALL',q:''};eb7K.product=b.dataset.id;eb7K.tipo='ALL';eb7K.from='';eb7K.to='';eb7K.term='';closeModal();invTab='kardex';go('inventario');return}
@@ -1797,10 +1808,10 @@ requestAnimationFrame(()=>{if($('sidebar'))renderNav();});
 
 </script>
 <script id="eb8-retail-studio-js">
-/* EL BIEN 8.0 / RETAIL STUDIO — additive experience layer. No mutation to accounting, FIFO or database schema. */
+/* Öken 8.0 / RETAIL STUDIO — additive experience layer. No mutation to accounting, FIFO or database schema. */
 (function(){
 'use strict';
-const UIKEY=choraScopedKey('elbien-8-ui');
+const UIKEY=choraScopedKey(OKEN_STORAGE.retailPrefs);
 function readJSON(key,fallback){try{let v=JSON.parse(localStorage.getItem(key));return v??fallback}catch(e){return fallback}}
 function writeJSON(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){toast('El navegador no permitió guardar esta preferencia local',true);return false}}
 let prefs=Object.assign({mode:'all',favs:[],focus:'ops'},readJSON(UIKEY,{}));
@@ -1826,13 +1837,13 @@ renderPOSProducts=function(){const wrap=$('pos-products');if(!wrap)return;const 
  document.querySelectorAll('[data-eb8-action="pos-mode"]').forEach(el=>el.classList.toggle('active',el.dataset.mode===prefs.mode));
 };
 function eb8PosToolbar(){return '<div class="eb8-pos-toolbar"><div class="eb8-pos-tabs" role="group" aria-label="Filtrar catálogo"><button data-eb8-action="pos-mode" data-mode="all">Todos</button><button data-eb8-action="pos-mode" data-mode="favs">'+icon8('star')+' Favoritos</button><button data-eb8-action="pos-mode" data-mode="popular">'+icon8('chart')+' Más vendidos</button><button data-eb8-action="pos-mode" data-mode="low">'+icon8('shelf')+' Reposición</button></div><span>F2 · buscar &nbsp;·&nbsp; F6 · guardar ticket</span></div>'}
-function eb8FastKeys(){const top=activeProducts().filter(x=>stock(x.id)>0).slice().sort((a,b)=>stock(b.id)-stock(a.id)).slice(0,4);return '<section class="eb8-fastkeys" aria-label="Accesos rápidos al POS"><div class="eb8-fast-intro"><span>'+icon8('spark')+'</span><strong>Venta inteligente</strong><small>Encuentra y cobra en menos pasos.</small></div><button type="button" data-eb8-action="focus-scan">'+icon8('scan')+'<strong>Escanear</strong><small>F2</small></button><button type="button" data-eb8-action="park">'+icon8('pause')+'<strong>Guardar ticket</strong><small>F6</small></button><button type="button" data-eb8-action="parked">'+icon8('list')+'<strong>En espera</strong><small class="eb8-parked-count">'+readJSON(choraScopedKey('elbien8-parked'),[]).length+' tickets</small></button><button type="button" data-view="caja">'+icon8('cash')+'<strong>Ver caja</strong><small>Cobros</small></button></section>'}
-function eb8TicketTools(){return '<div class="eb8-ticket-tools"><button type="button" data-eb8-action="park">'+icon8('pause')+' Guardar ticket</button><button type="button" data-eb8-action="parked">'+icon8('list')+' <span class="eb8-parked-count">'+readJSON(choraScopedKey('elbien8-parked'),[]).length+' en espera</span></button></div>'}
+function eb8FastKeys(){const top=activeProducts().filter(x=>stock(x.id)>0).slice().sort((a,b)=>stock(b.id)-stock(a.id)).slice(0,4);return '<section class="eb8-fastkeys" aria-label="Accesos rápidos al POS"><div class="eb8-fast-intro"><span>'+icon8('spark')+'</span><strong>Venta inteligente</strong><small>Encuentra y cobra en menos pasos.</small></div><button type="button" data-eb8-action="focus-scan">'+icon8('scan')+'<strong>Escanear</strong><small>F2</small></button><button type="button" data-eb8-action="park">'+icon8('pause')+'<strong>Guardar ticket</strong><small>F6</small></button><button type="button" data-eb8-action="parked">'+icon8('list')+'<strong>En espera</strong><small class="eb8-parked-count">'+readJSON(choraScopedKey(OKEN_STORAGE.parkedTickets),[]).length+' tickets</small></button><button type="button" data-view="caja">'+icon8('cash')+'<strong>Ver caja</strong><small>Cobros</small></button></section>'}
+function eb8TicketTools(){return '<div class="eb8-ticket-tools"><button type="button" data-eb8-action="park">'+icon8('pause')+' Guardar ticket</button><button type="button" data-eb8-action="parked">'+icon8('list')+' <span class="eb8-parked-count">'+readJSON(choraScopedKey(OKEN_STORAGE.parkedTickets),[]).length+' en espera</span></button></div>'}
 const oldSales=renderVentas;
 renderVentas=function(){oldSales();const root=$('view-ventas');if(!root)return;root.classList.add('eb8-pos-view');const w=root.querySelector('.pos-workspace');w?.insertAdjacentHTML('beforebegin',eb8FastKeys());const lookup=root.querySelector('.pos-search-row');lookup?.insertAdjacentHTML('beforebegin',eb8PosToolbar());const cash=root.querySelector('.ticket-subhead');cash?.insertAdjacentHTML('beforebegin',eb8TicketTools());renderPOSProducts();}
-function eb8Park(){if(!cart.length){toast('El ticket está vacío; añade un artículo antes de guardarlo.',true);return}const items=readJSON(choraScopedKey('elbien8-parked'),[]);if(!Array.isArray(items)||items.length>=25){toast('Hay 25 tickets en espera. Recupera o elimina alguno primero.',true);return}const ids=['s-client','s-paymethod','s-campaign','s-ad','s-shipping','s-delivery','s-deliverydate','s-deliverytime','s-address','s-ship','s-paid'];const fields={};ids.forEach(id=>{if($(id))fields[id]=$(id).value});let item={id:'TK-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),created:new Date().toISOString(),cart:JSON.parse(JSON.stringify(cart)),fields};items.unshift(item);if(!writeJSON(choraScopedKey('elbien8-parked'),items))return;cart=[];savePOSDraft();render();toast('Ticket guardado en este navegador · sin registrar venta');}
-function eb8Overlay(){document.querySelector('#eb8-overlay')?.remove();const items=readJSON(choraScopedKey('elbien8-parked'),[]);const content=items.length?items.map(item=>'<article class="eb8-parked-item"><div class="eb8-parked-emblem">'+icon8('bag')+'</div><div class="eb8-parked-text"><strong>Ticket '+safe(String(item.id).slice(-5))+'</strong><small>'+new Date(item.created).toLocaleString('es-DO',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+sum(item.cart,x=>x.cantidad)+' unidades</small><b>'+mon(sum(item.cart,x=>x.cantidad*x.precio))+'</b></div><div class="eb8-parked-actions"><button data-eb8-action="restore" data-id="'+safe(item.id)+'">Recuperar</button><button data-eb8-action="remove-parked" data-id="'+safe(item.id)+'" title="Eliminar ticket">'+icon8('close')+'</button></div></article>').join(''):'<div class="eb8-parked-empty">Todavía no hay tickets en espera. Puedes guardar una venta incompleta sin confirmarla.</div>';document.body.insertAdjacentHTML('beforeend','<div class="eb8-overlay" id="eb8-overlay"><div class="eb8-parked-panel" role="dialog" aria-modal="true" aria-label="Tickets en espera"><header><div><span class="eb8-eyebrow">TERMINAL POS · LOCAL</span><h2>Tickets en espera<span>.</span></h2><p>Se conservan únicamente en este navegador; no representan ventas ni cobros.</p></div><button type="button" data-eb8-action="close-overlay" aria-label="Cerrar">'+icon8('close')+'</button></header><div class="eb8-parked-list">'+content+'</div><footer><span>Máximo 25 tickets. Los datos pueden perderse si se borra el almacenamiento local.</span><button type="button" data-eb8-action="close-overlay">Cerrar</button></footer></div></div>');}
-function eb8Restore(id){let items=readJSON(choraScopedKey('elbien8-parked'),[]);const parked=items.find(x=>x.id===id);if(!parked)return;const required=new Map();for(const x of parked.cart)required.set(x.productoId,(required.get(x.productoId)||0)+n(x.cantidad));const blocked=parked.cart.filter(x=>stock(x.productoId)<required.get(x.productoId));if(blocked.length){toast('No se puede recuperar: cambió el stock de '+blocked.map(x=>x.nombre).join(', '),true);return}if(cart.length&&!window.confirm('El ticket actual contiene productos. ¿Deseas sustituirlo por el ticket guardado?'))return;cart=parked.cart.map(x=>({...x}));savePOSDraft();items=items.filter(x=>x.id!==id);writeJSON(choraScopedKey('elbien8-parked'),items);$('eb8-overlay')?.remove();go('ventas');for(const [key,value] of Object.entries(parked.fields||{})){const el=$(key);if(el){el.value=value;if(key==='s-campaign')el.dispatchEvent(new Event('change',{bubbles:true}))}}renderCart();toast('Ticket restaurado · confirma la venta cuando corresponda');}
+function eb8Park(){if(!cart.length){toast('El ticket está vacío; añade un artículo antes de guardarlo.',true);return}const items=readJSON(choraScopedKey(OKEN_STORAGE.parkedTickets),[]);if(!Array.isArray(items)||items.length>=25){toast('Hay 25 tickets en espera. Recupera o elimina alguno primero.',true);return}const ids=['s-client','s-paymethod','s-campaign','s-ad','s-shipping','s-delivery','s-deliverydate','s-deliverytime','s-address','s-ship','s-paid'];const fields={};ids.forEach(id=>{if($(id))fields[id]=$(id).value});let item={id:'TK-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),created:new Date().toISOString(),cart:JSON.parse(JSON.stringify(cart)),fields};items.unshift(item);if(!writeJSON(choraScopedKey(OKEN_STORAGE.parkedTickets),items))return;cart=[];savePOSDraft();render();toast('Ticket guardado en este navegador · sin registrar venta');}
+function eb8Overlay(){document.querySelector('#eb8-overlay')?.remove();const items=readJSON(choraScopedKey(OKEN_STORAGE.parkedTickets),[]);const content=items.length?items.map(item=>'<article class="eb8-parked-item"><div class="eb8-parked-emblem">'+icon8('bag')+'</div><div class="eb8-parked-text"><strong>Ticket '+safe(String(item.id).slice(-5))+'</strong><small>'+new Date(item.created).toLocaleString('es-DO',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+sum(item.cart,x=>x.cantidad)+' unidades</small><b>'+mon(sum(item.cart,x=>x.cantidad*x.precio))+'</b></div><div class="eb8-parked-actions"><button data-eb8-action="restore" data-id="'+safe(item.id)+'">Recuperar</button><button data-eb8-action="remove-parked" data-id="'+safe(item.id)+'" title="Eliminar ticket">'+icon8('close')+'</button></div></article>').join(''):'<div class="eb8-parked-empty">Todavía no hay tickets en espera. Puedes guardar una venta incompleta sin confirmarla.</div>';document.body.insertAdjacentHTML('beforeend','<div class="eb8-overlay" id="eb8-overlay"><div class="eb8-parked-panel" role="dialog" aria-modal="true" aria-label="Tickets en espera"><header><div><span class="eb8-eyebrow">TERMINAL POS · LOCAL</span><h2>Tickets en espera<span>.</span></h2><p>Se conservan únicamente en este navegador; no representan ventas ni cobros.</p></div><button type="button" data-eb8-action="close-overlay" aria-label="Cerrar">'+icon8('close')+'</button></header><div class="eb8-parked-list">'+content+'</div><footer><span>Máximo 25 tickets. Los datos pueden perderse si se borra el almacenamiento local.</span><button type="button" data-eb8-action="close-overlay">Cerrar</button></footer></div></div>');}
+function eb8Restore(id){let items=readJSON(choraScopedKey(OKEN_STORAGE.parkedTickets),[]);const parked=items.find(x=>x.id===id);if(!parked)return;const required=new Map();for(const x of parked.cart)required.set(x.productoId,(required.get(x.productoId)||0)+n(x.cantidad));const blocked=parked.cart.filter(x=>stock(x.productoId)<required.get(x.productoId));if(blocked.length){toast('No se puede recuperar: cambió el stock de '+blocked.map(x=>x.nombre).join(', '),true);return}if(cart.length&&!window.confirm('El ticket actual contiene productos. ¿Deseas sustituirlo por el ticket guardado?'))return;cart=parked.cart.map(x=>({...x}));savePOSDraft();items=items.filter(x=>x.id!==id);writeJSON(choraScopedKey(OKEN_STORAGE.parkedTickets),items);$('eb8-overlay')?.remove();go('ventas');for(const [key,value] of Object.entries(parked.fields||{})){const el=$(key);if(el){el.value=value;if(key==='s-campaign')el.dispatchEvent(new Event('change',{bubbles:true}))}}renderCart();toast('Ticket restaurado · confirma la venta cuando corresponda');}
 // Replenishment workspace is a decision aid, not a purchase order.
 function eb8StockPreview(){const rows=invAggregate().filter(p=>p.activo!==false).map(p=>({...p,shortage:Math.max(0,Math.ceil(n(p.minStock)-n(p.qty)))})).filter(p=>p.shortage>0).sort((a,b)=>b.shortage-a.shortage).slice(0,7);const total=rows.reduce((a,p)=>a+p.shortage,0),cost=rows.reduce((a,p)=>a+p.shortage*n(p.costo),0);return '<section class="eb8-reorder"><div class="eb8-reorder-head"><div><span class="eb8-eyebrow">INVENTARIO / ACCIÓN</span><h3>Centro de reposición<span>.</span></h3><p>Propuesta mínima para recuperar los umbrales configurados por SKU. No es una orden de compra automática.</p></div><button type="button" class="eb8-action" data-action="open-purchase">'+icon8('package')+' Registrar recepción</button></div><div class="eb8-reorder-body"><div class="eb8-reorder-hero"><span>UNIDADES PARA REPONER</span><strong>'+formatNum(total)+'</strong><small>'+(rows.length?rows.length+' referencias por debajo del mínimo':'No hay faltantes respecto al mínimo configurado')+'</small><div class="eb8-reorder-cost">Costo referencial <b>'+mon(cost)+'</b><small>No incluye transporte ni impuestos.</small></div></div><div class="eb8-reorder-items">'+(rows.length?rows.map(p=>'<div class="eb8-restock-row"><span class="eb8-restock-mark">'+icon8('shelf')+'</span><div><b>'+safe(p.nombre)+'</b><small>'+safe(p.categoria||'General')+' · '+formatNum(p.qty)+' disponibles / mínimo '+formatNum(p.minStock)+'</small></div><strong>+'+formatNum(p.shortage)+'</strong><button type="button" data-eb8-action="stock-detail" data-id="'+safe(p.id)+'">Kardex →</button></div>').join(''):'<div class="eb8-reorder-clear">'+icon8('checkCircle')+' Todos los productos activos cumplen su mínimo actual.</div>')+'</div></div></section>'}
 const oldInv=renderInventario;
@@ -1853,25 +1864,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-eb8-action
  if(action==='parked'){eb8Overlay();return}
  if(action==='close-overlay'){$('eb8-overlay')?.remove();return}
  if(action==='restore'){eb8Restore(b.dataset.id);return}
- if(action==='remove-parked'){if(!window.confirm('¿Eliminar este ticket sin confirmar la venta?'))return;writeJSON(choraScopedKey('elbien8-parked'),readJSON(choraScopedKey('elbien8-parked'),[]).filter(x=>x.id!==b.dataset.id));eb8Overlay();return}
+ if(action==='remove-parked'){if(!window.confirm('¿Eliminar este ticket sin confirmar la venta?'))return;writeJSON(choraScopedKey(OKEN_STORAGE.parkedTickets),readJSON(choraScopedKey(OKEN_STORAGE.parkedTickets),[]).filter(x=>x.id!==b.dataset.id));eb8Overlay();return}
  if(action==='stock-detail'){const bridge=document.createElement('button');bridge.dataset.eb7Action='filter-product';bridge.dataset.id=b.dataset.id;bridge.style.display='none';document.body.appendChild(bridge);bridge.click();bridge.remove();return}
 });
 document.addEventListener('click',e=>{if(e.target.id==='eb8-overlay')e.target.remove()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&has('eb8-overlay')){$('eb8-overlay').remove();return}if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return;if(e.key==='F2'){e.preventDefault();go('ventas');setTimeout(()=>($('pos-search')||$('pos-scan'))?.focus(),50)}if(e.key==='F6'&&view==='ventas'){e.preventDefault();eb8Park()}if(e.key==='F7'&&view==='ventas'){e.preventDefault();eb8Overlay()}},true);
-window.__EB8_test={version:'8.0',getModes:()=>prefs,parked:()=>readJSON(choraScopedKey('elbien8-parked'),[]).length};
+window.__EB8_test={version:'8.0',getModes:()=>prefs,parked:()=>readJSON(choraScopedKey(OKEN_STORAGE.parkedTickets),[]).length};
 requestAnimationFrame(()=>{if($('sidebar'))renderNav();});
 })();
 
 </script>
 <script id="eb9-lux-nav-config">
-/* EL BIEN 9.0 · REFERENCE-SCALE NAVIGATION & CONFIGURATION
+/* Öken 9.0 · REFERENCE-SCALE NAVIGATION & CONFIGURATION
    Presentation only: existing IndexedDB, FIFO, POS and backup handlers are preserved. */
 (function(){
 'use strict';
 document.body.classList.add('eb9-lux');
 let configTab='datos';
 let density='comfortable';
-try{density=localStorage.getItem('elbien9-density')==='compact'?'compact':'comfortable'}catch(_){}
+try{density=localStorage.getItem(OKEN_STORAGE.navDensity)==='compact'?'compact':'comfortable'}catch(_){}
 if(density==='compact')document.body.classList.add('eb9-dense');
 const svg=(name)=>{const p={
  home:'<path d="M3 10 12 3l9 7v10H3V10Z"/><path d="M9 20v-7h6v7"/>',
@@ -1924,7 +1935,7 @@ function navExtras(scope){
 renderNav=function(){previousNav();const sidebar=document.querySelector('#sidebar');const drawer=document.querySelector('#sidetray .sidebar');for(const node of [sidebar,drawer].filter(Boolean)){
  navExtras(node);
  const brand=node.querySelector('.brandmark');if(brand){brand.innerHTML='e';}
- const company=node.querySelector('.eb7-workspace strong');if(company&&state?.settings){company.textContent=state.settings.company||'El Bien.';}
+ const company=node.querySelector('.eb7-workspace strong');if(company&&state?.settings){company.textContent=state.settings.company||'Öken';}
  const desc=node.querySelector('.eb7-workspace small');if(desc)desc.textContent='Operación local · Privada';
  const footer=node.querySelector('.footnav');const reg=node.querySelector('.nav-register');if(footer&&reg){
   for(const stale of footer.querySelectorAll('.eb9-footer-btn')){if(stale.contains(reg))stale.removeChild(reg);stale.remove();}
@@ -1951,7 +1962,7 @@ function configData(){
  '<section class="eb9-lux-panel"><div class="eb9-audit-head"><div>'+heading('Bitácora de auditoría','Últimos 60 movimientos confirmados en la base local','data')+'</div><button type="button" data-eb9-config="ajustes">Ver preferencias</button></div>'+table(['Fecha y hora','Acción','Módulo','Referencia'],logs||tdEmpty(4,'Todavía no hay movimientos registrados.'))+'</section>';
 }
 function configSettings(){
- return '<div class="eb9-config-panels"><section class="eb9-lux-panel">'+heading('Identidad del negocio','Preferencias que utilizan el POS, los recibos y el inventario','store')+row('Nombre comercial',state.settings.company||'El Bien.')+row('Moneda de referencia','DOP · RD$')+row('Cambio USD / DOP',fmt(state.settings.fx)+' RD$ / USD')+row('Stock mínimo',String(state.settings.stockMin))+'<div class="eb9-config-actionlist" style="margin-top:20px">'+action('Editar preferencias comerciales','open-settings','sliders',true)+'</div><div class="eb9-message">'+svg('info')+'<span>Estas preferencias ya forman parte del sistema. Modificarlas actualiza los próximos cálculos y registros que utilicen sus valores.</span></div></section>'+
+ return '<div class="eb9-config-panels"><section class="eb9-lux-panel">'+heading('Identidad del negocio','Preferencias que utilizan el POS, los recibos y el inventario','store')+row('Nombre comercial',state.settings.company||'Öken')+row('Moneda de referencia','DOP · RD$')+row('Cambio USD / DOP',fmt(state.settings.fx)+' RD$ / USD')+row('Stock mínimo',String(state.settings.stockMin))+'<div class="eb9-config-actionlist" style="margin-top:20px">'+action('Editar preferencias comerciales','open-settings','sliders',true)+'</div><div class="eb9-message">'+svg('info')+'<span>Estas preferencias ya forman parte del sistema. Modificarlas actualiza los próximos cálculos y registros que utilicen sus valores.</span></div></section>'+
  '<section class="eb9-lux-panel">'+heading('Apariencia y experiencia','Densidad, navegación y escala de la interfaz','display')+'<div class="eb9-setting-choice"><h3>Densidad visual</h3><p>Elige más espacio entre componentes o una presentación más compacta.</p><div class="eb9-setting-controls"><button type="button" data-eb9-density="comfortable" class="'+(density==='comfortable'?'active':'')+'">Cómoda</button><button type="button" data-eb9-density="compact" class="'+(density==='compact'?'active':'')+'">Compacta</button></div></div><div class="eb9-setting-choice" style="margin-top:11px"><h3>Navegación lateral</h3><p>Escala de referencia: barra expandida de 320 px y modo iconos de 72 px, siempre fija en escritorio.</p><div class="eb9-setting-controls"><button type="button" data-eb9-nav="expand" class="'+(!document.querySelector('.app')?.classList.contains('eb7-collapsed')?'active':'')+'">Expandida · 320 px</button><button type="button" data-eb9-nav="compact" class="'+(document.querySelector('.app')?.classList.contains('eb7-collapsed')?'active':'')+'">Solo iconos · 72 px</button></div></div><div class="eb9-message">'+svg('spark')+'<span>Acabado esmeralda, superficies claras, bordes suaves, ítems de 48 px y espaciado consistente con la navegación de referencia.</span></div></section></div>'+
  '<section class="eb9-lux-panel">'+heading('Privacidad y almacenamiento','Control consciente de los datos del negocio','shield')+row('Tipo de almacenamiento',storageMode==='indexeddb'?'IndexedDB local':'No disponible')+row('Sincronización en la nube','No habilitada')+row('Origen de la información','Navegador actual')+'<div class="eb9-config-actionlist" style="margin-top:18px">'+action('Crear respaldo antes de cambios','export-backup','download',true)+'</div></section>';
 }
@@ -1964,16 +1975,16 @@ document.addEventListener('click',function(e){
  e.preventDefault();e.stopImmediatePropagation();
  if(b.dataset.eb9Config){configTab=b.dataset.eb9Config;go('configuracion');renderNav();return;}
  if(b.dataset.eb9Action==='visuals'){eb5AnalyticsTab='visuales';go('analitica');return;}
- if(b.dataset.eb9Density){density=b.dataset.eb9Density;document.body.classList.toggle('eb9-dense',density==='compact');try{localStorage.setItem('elbien9-density',density)}catch(_){}renderConfig();return;}
+ if(b.dataset.eb9Density){density=b.dataset.eb9Density;document.body.classList.toggle('eb9-dense',density==='compact');try{localStorage.setItem(OKEN_STORAGE.navDensity,density)}catch(_){}renderConfig();return;}
  if(b.dataset.eb9Nav){const want=b.dataset.eb9Nav==='compact',actual=document.querySelector('.app')?.classList.contains('eb7-collapsed');if(want!==actual){const toggle=document.querySelector('#sidebar [data-eb7-action="compact"]');toggle?.click();}renderConfig();return;}
 },true);
-requestAnimationFrame(()=>{try{renderNav();if(view==='configuracion'&&state)renderConfig();}catch(err){console.warn('El Bien 9 nav:',err)}});
+requestAnimationFrame(()=>{try{renderNav();if(view==='configuracion'&&state)renderConfig();}catch(err){console.warn('Öken 9 nav:',err)}});
 })();
 
 </script>
 
 <style id="eb10-signature-style">
-/* EL BIEN BUSINESS OS 10.0 — Signature / unified design tokens */
+/* Öken BUSINESS OS 10.0 — Signature / unified design tokens */
 body.eb10-signature {
   --eb10-ink:#182c28; --eb10-muted:#536b64; --eb10-line:#dce7e1;
   --eb10-surface:#fff; --eb10-canvas:#f1f5f2; --eb10-tint:#edf5f0;
@@ -2249,13 +2260,13 @@ body.eb10-signature.eb9-dense .eb5-shell{gap:10px!important}
   };
   // The old renderer recreates its footer wrapper on each navigation update.
   requestAnimationFrame(()=>{
-    try{if(document.getElementById('sidebar'))renderNav();}catch(err){console.warn('El Bien 10 · navegación:',err);}
+    try{if(document.getElementById('sidebar'))renderNav();}catch(err){console.warn('Öken 10 · navegación:',err);}
   });
 })();
 
 </script>
 
-<style id="chora-strategy-css">/* aeterna · editorial, calm and strategic. Builds on the Signature operating system. */
+<style id="chora-strategy-css">/* Öken · editorial, calm and strategic. Builds on the Signature operating system. */
 body.chora-app{--ch-ink:#172d27;--ch-muted:#61786d;--ch-line:#dce7df;--ch-green:#126b53;--ch-soft:#edf5ef;--ch-gold:#a97e45;--ch-shadow:0 8px 26px #214c3310}
 .chora-app :is(#sidebar,.sidetray .sidebar) .eb7-navgroup[hidden]{display:none!important}
 .chora-app #sidebar .brand h1{font-size:29px!important;letter-spacing:-1.4px!important}
@@ -2288,7 +2299,7 @@ body.chora-app{--ch-ink:#172d27;--ch-muted:#61786d;--ch-line:#dce7df;--ch-green:
 @media(max-width:480px){.ch-company-grid{grid-template-columns:1fr}.ch-card,.ch-kpi{padding:15px}.ch-hero h2{font-size:34px}.ch-heading h1{font-size:29px}.ch-hero{padding:21px}.ch-flow-values{gap:4px}.ch-flow-values>div{padding:8px}.ch-flow-values strong{font-size:14px}.ch-experience-band{padding:17px 8px;gap:6px}.ch-experience-band h2{font-size:15px}.ch-experience-band p{font-size:10px}.ch-experience-band>span{font-size:17px}.ch-form-grid{grid-template-columns:1fr}.ch-dialog header,.ch-dialog footer,.ch-form-content{padding:14px}.ch-philosophy{padding:23px}.ch-dialog{max-height:95dvh}}
 .ch-table .ch-id{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#7b9184;font-size:10px;font-weight:500;white-space:nowrap}
 </style>
-<script id="chora-strategy-js">/* Strategic layer of aeterna. All operating functions remain in the existing engine. */
+<script id="chora-strategy-js">/* Strategic layer of Öken. All operating functions remain in the existing engine. */
 (function(){
 'use strict';
 document.body.classList.add('chora-app');
@@ -2331,7 +2342,7 @@ function operational(snapshot){if(snapshot?.status!=='ok')return null;const d=sn
 async function refresh(){const seq=++loadSeq,r=choraRead();const all=await Promise.all(r.companies.map(async c=>[c.id,await readCompany(c)]));if(seq!==loadSeq)return;snapshots=Object.fromEntries(all);if(groupView())paint();}
 function companyCard(c){const path=lineage(c),metrics=operational(snapshots[c.id]);return `<article class="ch-company"><div class="ch-company-top"><div class="ch-company-icon">${e(c.name.slice(0,2).toUpperCase())}</div>${badge(c.stage)}</div><h3>${e(c.name)}</h3><p class="ch-path">${e(path.join('  /  ')||'Pendiente de clasificar')}</p><p>${e(c.promise||c.description||'Define su propuesta funcional y emocional.')}</p><div class="ch-company-metrics"><div><span>Facturado</span><strong>${metrics?money(metrics.rev):snapshots[c.id]?.status==='empty'?'—':'…'}</strong></div><div><span>Productos activos</span><strong>${metrics?fmt(metrics.products):'—'}</strong></div></div><div class="ch-company-foot">${aBtn('Editar','company-edit',`data-id="${e(c.id)}"`)}${aBtn(c.id===choraActive.id?'Abrir empresa':'Entrar', 'company-open',`data-id="${e(c.id)}"`,true)}</div></article>`;}
 function overview(){const ms=registry.companies.map(c=>operational(snapshots[c.id])).filter(Boolean);const total=k=>ms.reduce((a,m)=>a+m[k],0);const loaded=Object.keys(snapshots).length>0;const stageCount=s=>registry.companies.filter(c=>c.stage===s).length;const coverage=`${ms.length} de ${registry.companies.length} empresas con base operativa`;const max=Math.max(total('collected'),total('spent'),Math.abs(total('net')),1);return `${head('DIRECCIÓN ESTRATÉGICA','Ecosistema empresarial','Una red de empresas autónomas, conectadas por una visión: satisfacer necesidades y generar experiencias que importen.',aBtn('Nueva empresa','company-edit','',true))}<section class="ch-hero"><div class="ch-hero-copy"><span>ESTRATEGIA DE DIVERSIFICACIÓN</span><h2>Negocios que<br/>crean significado<span>.</span></h2><p>De una oportunidad de mercado a una empresa autónoma, rentable y sostenible. Öken conecta estrategia, ejecución y experiencia del consumidor.</p><div class="ch-hero-actions">${navBtn('Explorar portafolio','empresas')}${navBtn('Mapa de mercado','mercado')}</div></div><div class="ch-hero-network"><div class="ch-network-orbit"><div class="ch-network-core">C<span>.</span></div><div class="ch-node n1">Necesidad</div><div class="ch-node n2">Emoción</div><div class="ch-node n3">Mercado</div><div class="ch-node n4">Empresa</div></div><div class="ch-network-note">EMOCIÓN + NECESIDAD + VALOR</div></div></section><div class="ch-kpis">${kpi('Empresas',fmt(registry.companies.length),`${stageCount('Operativa')} operativas`,'empresas')}${kpi('Macrocategorías',fmt(registry.macros.length),`${registry.niches.length} nichos identificados`,'layers')}${kpi('Subnichos',fmt(registry.subs.length),`${registry.products.length} productos estratégicos`,'box')}${kpi('En validación',fmt(stageCount('Validación')),`${stageCount('Idea')} iniciativas en ideación`,'spark')}</div><div class="ch-grid two">${card('Flujo de caja del grupo',`<div class="ch-flow-values"><div><span>Cobros</span><strong>${loaded&&ms.length?money(total('collected')):'—'}</strong></div><div><span>Egresos</span><strong>${loaded&&ms.length?money(total('spent')):'—'}</strong></div><div><span>Neto registrado</span><strong class="${total('net')<0?'ch-negative':''}">${loaded&&ms.length?money(total('net')):'—'}</strong></div></div><div class="ch-flowbars">${[['Cobros',total('collected'),'in'],['Egresos',total('spent'),'out'],['Neto',Math.abs(total('net')),total('net')<0?'out':'net']].map(([label,val,cls])=>`<div><span>${label}</span><div class="ch-track"><i class="${cls}" style="width:${val/max*100}%"></i></div><b>${loaded&&ms.length?money(label==='Neto'?total('net'):val):'—'}</b></div>`).join('')}</div><p class="ch-hint">${loaded?coverage:'Consultando las bases locales…'} · Cobros menos egresos registrados, sin saldos iniciales ni eliminaciones intercompañía.</p>`,`Período seleccionado en la barra superior · ${loaded?coverage:'Cargando'}`)}${card('Ciclo de crecimiento',`<div class="ch-stages">${['Idea','Validación','Operativa','En pausa'].map((s,i)=>`<div><span class="ch-step">0${i+1}</span><div><strong>${s}</strong><small>${['Detectar oportunidad','Probar hipótesis y demanda','Ejecutar y medir','Revisar o pivotar'][i]}</small></div><b>${stageCount(s)}</b></div>`).join('')}</div>${navBtn('Gestionar empresas','empresas')}`,'De la idea a un negocio sostenible')}</div><div class="ch-section-head"><div><h2>Portafolio</h2><p>Empresas del ecosistema</p></div>${navBtn('Ver todas','empresas')}</div><div class="ch-company-grid">${registry.companies.slice(0,3).map(companyCard).join('')}</div>`;}
-function companies(){const filtered=registry.companies.filter(c=>(companyFilter==='ALL'||c.stage===companyFilter)&&[c.name,c.promise,...lineage(c)].join(' ').toLowerCase().includes(searchTerm.toLowerCase()));return `${head('PORTAFOLIO','Empresas','Gestiona unidades autónomas, sus segmentos, su propuesta de valor y sus operaciones independientes.',aBtn('Nueva empresa','company-edit','',true))}<div class="ch-filter"><input id="ch-search" placeholder="Buscar empresas o nichos…" value="${e(searchTerm)}"><select id="ch-company-filter"><option value="ALL">Todos los estados</option>${['Idea','Validación','Operativa','En pausa'].map(s=>`<option ${s===companyFilter?'selected':''}>${s}</option>`).join('')}</select><span>${filtered.length} empresas</span></div><div class="ch-company-grid">${filtered.length?filtered.map(companyCard).join(''):empty('Sin coincidencias','Cambia tus filtros o crea una empresa.')}</div>${card('Independencia operativa','<p class="ch-hint">Cada empresa utiliza su propia base de ventas, compras, inventario, CRM, caja y agenda. La empresa inicial conserva el identificador de la base de El Bien. Los perfiles estratégicos y los productos planificados se administran en Öken.</p>')}`;}
+function companies(){const filtered=registry.companies.filter(c=>(companyFilter==='ALL'||c.stage===companyFilter)&&[c.name,c.promise,...lineage(c)].join(' ').toLowerCase().includes(searchTerm.toLowerCase()));return `${head('PORTAFOLIO','Empresas','Gestiona unidades autónomas, sus segmentos, su propuesta de valor y sus operaciones independientes.',aBtn('Nueva empresa','company-edit','',true))}<div class="ch-filter"><input id="ch-search" placeholder="Buscar empresas o nichos…" value="${e(searchTerm)}"><select id="ch-company-filter"><option value="ALL">Todos los estados</option>${['Idea','Validación','Operativa','En pausa'].map(s=>`<option ${s===companyFilter?'selected':''}>${s}</option>`).join('')}</select><span>${filtered.length} empresas</span></div><div class="ch-company-grid">${filtered.length?filtered.map(companyCard).join(''):empty('Sin coincidencias','Cambia tus filtros o crea una empresa.')}</div>${card('Independencia operativa','<p class="ch-hint">Cada empresa utiliza su propia base de ventas, compras, inventario, CRM, caja y agenda. La empresa inicial conserva el identificador de la base histórica. Los perfiles estratégicos y los productos planificados se administran en Öken.</p>')}`;}
 const tableDefs={macros:{title:'Macrocategorías',singular:'Macrocategoría',parent:null,columns:['Nombre','Descripción','Nichos','Estado']},niches:{title:'Nichos',singular:'Nicho',parent:'macros',columns:['Nombre','Macrocategoría','Descripción','Subnichos','Estado']},subs:{title:'Subnichos',singular:'Subnicho',parent:'niches',columns:['Nombre','Nicho','Descripción','Productos previstos','Estado']},products:{title:'Productos',singular:'Producto planificado',parent:'subs',columns:['Producto','Empresa','Subnicho','Precio objetivo','Stock objetivo','Estado']}};
 function market(){const def=tableDefs[marketTab];const rows=registry[marketTab].filter(x=>[x.name,x.description,node(def.parent||'macros',x.parent||x.subId)?.name,node('companies',x.companyId)?.name].join(' ').toLowerCase().includes(searchTerm.toLowerCase()));let cells=x=>{if(marketTab==='macros')return [e(x.name),e(x.description),registry.niches.filter(n=>n.parent===x.id).length,badge(x.stage)];if(marketTab==='niches')return[e(x.name),e(node('macros',x.parent)?.name||'Sin clasificar'),e(x.description),registry.subs.filter(n=>n.parent===x.id).length,badge(x.stage)];if(marketTab==='subs')return[e(x.name),e(node('niches',x.parent)?.name||'Sin clasificar'),e(x.description),registry.products.filter(p=>p.subId===x.id).length,badge(x.stage)];return[e(x.name),e(node('companies',x.companyId)?.name||'—'),e(node('subs',x.subId)?.name||'—'),money(num(x.price)),fmt(num(x.targetStock)),badge(x.stage)];};const tree=registry.macros.map(m=>`<details class="ch-tree"><summary>${icon('layers',17)}<strong>${e(m.name)}</strong><span>${registry.niches.filter(n=>n.parent===m.id).length} nichos</span></summary>${registry.niches.filter(n=>n.parent===m.id).map(n=>`<details class="ch-tree child"><summary>${icon('mercado',16)}<strong>${e(n.name)}</strong><span>${registry.subs.filter(s=>s.parent===n.id).length} subnichos</span></summary>${registry.subs.filter(s=>s.parent===n.id).map(s=>`<div class="ch-tree-leaf"><strong>${e(s.name)}</strong><small>${registry.products.filter(p=>p.subId===s.id).map(p=>e(p.name)).join(' · ')||'Sin productos planificados'}</small></div>`).join('')||'<p class="ch-hint">Sin subnichos aún.</p>'}</details>`).join('')||'<p class="ch-hint">Sin nichos aún.</p>'}</details>`).join('');const actual=registry.companies.flatMap(c=>{const snap=operational(snapshots[c.id]);if(!snap)return[];return (snap.data.catalogo||[]).filter(p=>p.activo!==false).map(p=>({company:c,p,qty:(snap.data.compras||[]).filter(l=>l.productoId===p.id).reduce((a,l)=>a+num(l.cantidad_restante??l.cantidad),0)}));});return `${head('ARQUITECTURA','Mapa de mercado','Define la estructura relacional de Öken: sector amplio, cliente específico, necesidad especializada y producto.',aBtn('Nueva '+def.singular.toLowerCase(),'taxonomy-edit',`data-type="${marketTab}"`,true))}<div class="ch-hierarchy">${[['01','Macrocategoría','Sector'],['02','Nicho','Cliente y mercado'],['03','Subnicho','Especialización'],['04','Producto','Solución concreta']].map(([i,t,s])=>`<div><span>${i}</span><strong>${t}</strong><small>${s}</small></div>`).join('')}</div><section class="ch-card"><div class="ch-tabs">${Object.entries(tableDefs).map(([id,o])=>`<button type="button" class="${marketTab===id?'active':''}" data-chora="market-tab" data-type="${id}">${o.title} <small>${registry[id].length}</small></button>`).join('')}</div><div class="ch-filter"><input id="ch-search" placeholder="Buscar en ${e(def.title.toLowerCase())}…" value="${e(searchTerm)}"><span>${rows.length} registros</span></div><div class="ch-scroll"><table class="ch-table"><thead><tr>${def.columns.map(x=>`<th>${x}</th>`).join('')}<th>Acción</th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr>${cells(x).map(c=>`<td>${c}</td>`).join('')}<td>${aBtn('Editar','taxonomy-edit',`data-type="${marketTab}" data-id="${e(x.id)}"`)}</td></tr>`).join(''):`<tr><td colspan="${def.columns.length+1}">${empty('Sin registros','Añade una entrada para construir la jerarquía.')}</td></tr>`}</tbody></table></div></section>@TREE@${card('Explorador jerárquico',tree||empty('Construye tu mapa','Crea la primera macrocategoría para comenzar.'),'Explora las relaciones entre mercados y productos previstos')}${card('Productos operativos',actual.length?`<div class="ch-scroll"><table class="ch-table"><thead><tr><th>Empresa</th><th>Producto</th><th>SKU</th><th>Precio RD$</th><th>Stock por lotes</th></tr></thead><tbody>${actual.slice(0,200).map(({company,p,qty})=>`<tr><td>${e(company.name)}</td><td>${e(p.nombre)}</td><td>${e(p.sku||'—')}</td><td>${money(num(p.precio))}</td><td>${fmt(qty)}</td></tr>`).join('')}</tbody></table></div>`:empty('Sin productos operativos','Los productos registrados en el ERP aparecen aquí.'),'Catálogo real por empresa, independiente de las metas de producto.')}`.replace('@TREE@','');}
 function experience(){const items=registry.companies;return `${head('PROPUESTA DE VALOR','Experiencia y validación','Estudia qué necesita el cliente, qué quiere sentir y qué evidencia demuestra que la propuesta aporta valor.') }<div class="ch-experience-band"><div>${icon('box',26)}<h2>Necesidad</h2><p>¿Qué resuelve el producto?</p></div><span>+</span><div>${icon('experiencia',26)}<h2>Emoción</h2><p>¿Cómo debe sentirse el consumidor?</p></div><span>=</span><div>${icon('spark',26)}<h2>Valor</h2><p>¿Qué experiencia lo hace memorable?</p></div></div><div class="ch-grid two">${items.map(c=>card(c.name,`<div class="ch-exp-items">${[['Cliente objetivo',c.customer],['Necesidad tangible',c.need],['Emoción objetivo',c.emotion],['Promesa de valor',c.promise],['Evidencia / aprendizajes',c.evidence],['Próxima validación',c.next],['Responsabilidad y sostenibilidad',c.sustain]].map(([k,v])=>`<div><span>${k}</span><strong>${e(v||'Por definir')}</strong></div>`).join('')}</div><div class="ch-company-foot">${badge(c.stage)}${aBtn('Editar hipótesis','company-edit',`data-id="${e(c.id)}"`)}</div>`,lineage(c).join(' / ')||'Sin segmento asignado')).join('')}</div>`;}
@@ -2363,7 +2374,7 @@ document.addEventListener('change',ev=>{if(ev.target.id==='ch-company-filter'){c
 view=choraInitialRoute;document.querySelectorAll('.section').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));renderNav();if(state)render();
 })();
 </script>
-<style id="aeterna-mobile-11-1">
+<style id="oken-mobile-11-1">
 /* Mobile first refinement, scoped to avoid changing desktop layouts. */
 :root{--ae-safe-bottom:env(safe-area-inset-bottom,0px);--ae-vh:100dvh}
 .ae-scroll-region{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
@@ -2426,7 +2437,7 @@ body.eb10-signature .topbar .period-picker{max-width:94px!important}
 body.eb10-signature .topbar .topselect{max-width:76px!important}
 }
 </style>
-<script id="aeterna-mobile-runtime-11-1">
+<script id="oken-mobile-runtime-11-1">
 (function(){
 'use strict';
 const root=document.documentElement;
@@ -2451,8 +2462,8 @@ const workspace=document.querySelector('.workspace');if(workspace)new MutationOb
 function viewport(){const vv=window.visualViewport;const height=vv?vv.height:window.innerHeight;root.style.setProperty('--ae-vh',Math.round(height)+'px');const el=document.activeElement;const typing=!!el&&el.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]');document.body.classList.toggle('ae-keyboard',media.matches&&typing&&window.innerHeight-height>120);}
 window.visualViewport?.addEventListener('resize',viewport,{passive:true});window.addEventListener('resize',viewport,{passive:true});document.addEventListener('focusin',viewport);document.addEventListener('focusout',()=>requestAnimationFrame(viewport));viewport();
 function warn(message){let el=document.querySelector('.ae-storage-warning');if(!el){el=document.createElement('div');el.className='ae-storage-warning';el.setAttribute('role','alert');document.querySelector('.topbar')?.after(el);}el.textContent=message;}
-document.addEventListener('aeterna-storage-blocked',()=>warn('La base local está bloqueada por otra pestaña. Cierra las demás pestañas y recarga antes de operar.'));
-document.addEventListener('aeterna-storage-versionchange',()=>warn('La base local cambió en otra pestaña. Recarga esta página antes de guardar.'));
+document.addEventListener('oken-storage-blocked',()=>warn('La base local está bloqueada por otra pestaña. Cierra las demás pestañas y recarga antes de operar.'));
+document.addEventListener('oken-storage-versionchange',()=>warn('La base local cambió en otra pestaña. Recarga esta página antes de guardar.'));
 window.addEventListener('storage',event=>{if(event.key===CHORA_KEY)warn('La estrategia del grupo cambió en otra pestaña. Revisa los datos antes de editar.');});
 const priorModal=modal,priorClose=closeModal;let restoreFocus=null;
 modal=function(){restoreFocus=document.activeElement;const result=priorModal.apply(this,arguments);const panel=document.getElementById('modal-back');const close=panel?.querySelector('#close-modal');if(close)close.focus({preventScroll:true});return result;};

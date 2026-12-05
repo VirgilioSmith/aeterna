@@ -7,6 +7,9 @@ const path = require('node:path');
 const http = require('node:http');
 const root = path.resolve(__dirname,'..');
 const source = fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert.ok(source.includes('const OKEN_STORAGE=Object.freeze('),'Missing compatibility contract');
+assert.ok(!source.includes('El_Bien_'),'Old export prefix');
+assert.ok(!source.includes('aeterna-mobile-'),'Old UI identifiers');
 const scripts = [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 for(const [i,m] of scripts.entries()){try{new Function(m[1]);}catch(e){throw new Error('Script '+(i+1)+': '+e.message);}}
 new Function(fs.readFileSync(path.join(root,'sw.js'),'utf8'));
