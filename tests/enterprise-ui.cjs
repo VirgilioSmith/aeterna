@@ -158,6 +158,16 @@ async function run(){
       const sale=await page.evaluate(name=>({total:state.ventas.at(-1).total,paid:state.ventas.at(-1).cobrado,stock:stock(state.catalogo.find(p=>p.nombre===name).id)}),fixture);
       assert.deepEqual(sale,{total:125,paid:50,stock:4});
       await page.waitForFunction(()=>document.querySelector('.oken-mobile-checkout')?.disabled===true);
+      const receipt=page.locator('.oken-sale-result');await receipt.waitFor({state:'visible'});
+      assert.ok((await receipt.innerText()).includes('Venta registrada'));
+      assert.ok((await receipt.innerText()).includes('Pendiente'));
+      await receipt.getByRole('button',{name:'Ver comprobante'}).click();
+      await page.locator('#modal-back.open').waitFor({state:'visible'});
+      await page.evaluate(()=>closeModal());
+      await receipt.getByRole('button',{name:'Nueva venta'}).click();
+      await page.locator('.pos-catalog').waitFor({state:'visible'});
+      assert.equal(await page.evaluate(()=>cart.length),0);
+
 
      }
      await page.evaluate(()=>go('inventario'));

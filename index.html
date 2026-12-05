@@ -2684,6 +2684,8 @@ function saveRecordPreferences(){try{localStorage.setItem('aeterna.ui.recordView
 
 /* Mobile POS stages share the existing DOM and draft; no transaction logic is duplicated. */
 let posStage='catalog';
+let okenLastSaleId=null;
+let okenCheckoutPending=false;
 let posStageRoot=null;
 let posOverviewOpen=false;
 let posStageCompany=null;
@@ -2692,11 +2694,11 @@ const posStageNames={catalog:'Catálogo',ticket:'Ticket',history:'Historial'};
 function syncPosStages(){
  const root=document.getElementById('view-ventas');
  if(view!=='ventas'||!root?.classList.contains('active')){
-  posStage='catalog';posOverviewOpen=false;posStageRoot=null;posStageCompany=null;posStageScroll={catalog:0,ticket:0,history:0};return;
+  posStage='catalog';okenLastSaleId=null;posOverviewOpen=false;posStageRoot=null;posStageCompany=null;posStageScroll={catalog:0,ticket:0,history:0};return;
  }
  const work=root.querySelector('.pos-workspace'),ticket=root.querySelector('.pos-ticket'),catalog=root.querySelector('.pos-catalog'),history=root.querySelector('.os-records');
  if(!work||!ticket||!catalog||!history)return;
- if(posStageCompany!==choraSelectedId){posStage='catalog';posOverviewOpen=false;posStageCompany=choraSelectedId;posStageScroll={catalog:0,ticket:0,history:0};}
+ if(posStageCompany!==choraSelectedId){posStage='catalog';okenLastSaleId=null;posOverviewOpen=false;posStageCompany=choraSelectedId;posStageScroll={catalog:0,ticket:0,history:0};}
  posStageRoot=root;
  if(!root.querySelector('.oken-pos-stages')){
   const nav=document.createElement('nav');nav.className='oken-pos-stages';nav.setAttribute('aria-label','Espacios del punto de venta');
@@ -2716,6 +2718,26 @@ function syncPosStages(){
   const back=document.createElement('button');back.type='button';back.className='oken-pos-back';back.textContent='← Seguir añadiendo productos';
   back.addEventListener('click',()=>setPosStage('catalog',true));ticket.prepend(back);
  }
+ if(cart.length)okenLastSaleId=null;
+ const sale=okenLastSaleId&&!cart.length?state?.ventas?.find(v=>v.id===okenLastSaleId):null;
+ const existing=ticket.querySelector('.oken-sale-result');
+ if(!sale){if(existing)existing.remove();}
+ else if(!existing||existing.dataset.saleId!==sale.id){
+  existing?.remove();
+  const result=document.createElement('section');result.className='oken-sale-result';result.dataset.saleId=sale.id;result.setAttribute('aria-label','Venta guardada');
+  const heading=document.createElement('h3');heading.textContent='Venta registrada';
+  const desc=document.createElement('p');desc.textContent='Operación guardada en este dispositivo.';
+  const amount=document.createElement('strong');amount.className='oken-sale-amount';amount.textContent=mon(sale.total);
+  const amounts=document.createElement('div');amounts.className='oken-sale-amounts';
+  for(const [label,value] of [['Cobrado',sale.cobrado??sale.total],['Pendiente',Math.max(0,round(n(sale.total)-n(sale.cobrado??sale.total)))]]){
+   const item=document.createElement('div'),name=document.createElement('span'),num=document.createElement('b');name.textContent=label;num.textContent=mon(value);item.append(name,num);amounts.append(item);
+  }
+  const actions=document.createElement('div');actions.className='oken-sale-actions';
+  const next=document.createElement('button');next.type='button';next.className='btn primary';next.textContent='Nueva venta';next.addEventListener('click',()=>{okenLastSaleId=null;posStageScroll={catalog:0,ticket:0,history:0};setPosStage('catalog',true);});
+  const detail=document.createElement('button');detail.type='button';detail.className='btn';detail.dataset.action='sale-detail';detail.dataset.id=sale.id;detail.textContent='Ver comprobante';
+  actions.append(next,detail);result.append(heading,desc,amount,amounts,actions);ticket.prepend(result);
+ }
+ ticket.classList.toggle('oken-sale-completed',!!sale);
  if(root.dataset.okenPosStage!==posStage)root.dataset.okenPosStage=posStage;
  root.querySelectorAll('[data-oken-pos-stage]').forEach(btn=>{
   const active=btn.dataset.okenPosStage===posStage;
@@ -2761,10 +2783,28 @@ function syncMobileTicket(){
  const units=sum(cart,x=>x.cantidad);
  const badge=document.querySelector('#view-ventas .oken-pos-count');if(badge){badge.hidden=!units;const label=String(units);if(badge.textContent!==label)badge.textContent=label;}
  const checkoutTotal=checkout.querySelector('.oken-checkout-total');if(checkoutTotal.textContent!==total)checkoutTotal.textContent=total;
- checkout.disabled=units===0||commitBusy;
+ checkout.disabled=units===0||commitBusy||okenCheckoutPending;
+ const checkoutLabel=checkout.querySelector('.oken-checkout-label');const nextLabel=okenCheckoutPending?'Guardando…':'Confirmar venta →';if(checkoutLabel.textContent!==nextLabel)checkoutLabel.textContent=nextLabel;
  checkout.setAttribute('aria-label','Confirmar venta por '+total);
 
 }
+/* A receipt state only after successful persistence, using the saved sale. */
+const okenHandleForm=handleForm;
+handleForm=async function(form){
+ const tracked=form==='sale'&&view==='ventas'&&media.matches;
+ if(!tracked)return okenHandleForm.apply(this,arguments);
+ if(okenCheckoutPending)return;
+ const company=choraSelectedId,before=new Set(state.ventas.map(v=>v.id));
+ okenCheckoutPending=true;syncMobileTicket();
+ try{
+  const result=await okenHandleForm.apply(this,arguments);
+  if(view==='ventas'&&choraSelectedId===company&&!cart.length){
+   const saved=state.ventas.find(v=>!before.has(v.id));
+   if(saved){okenLastSaleId=saved.id;posStage='ticket';syncPosStages();requestAnimationFrame(()=>document.querySelector('#view-ventas .oken-sale-result')?.scrollIntoView({block:'start',behavior:'instant'}));}
+  }
+  return result;
+ }finally{okenCheckoutPending=false;syncMobileTicket();}
+};
 /* Öken · reversible home layout, using the existing financial metrics. */
 const okenHomeExpanded=new Map();
 function okenHomeLayout(active,mobile){
@@ -3125,6 +3165,28 @@ body.eb10-signature .pos-product .pos-product-main small{white-space:normal;over
  body.eb10-signature #mobile-nav .ae-dock-item svg{stroke-width:1.8}
 }
 @media(max-width:360px){body.eb10-signature .oken-home-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.eb10-signature .oken-home-quick-grid button{min-height:60px}}
+</style>
+
+<style id="oken-mobile-11-9">
+.oken-sale-result{display:none}
+@media(max-width:1020px){
+ body.eb10-signature #view-ventas .oken-sale-completed>.oken-sale-result{display:flex;flex-direction:column;gap:12px;background:var(--oken-surface);border:1px solid var(--oken-border);border-radius:16px;padding:18px;color:var(--oken-text);scroll-margin-top:calc(var(--oken-header-height,64px) + 75px)}
+ body.eb10-signature #view-ventas .oken-sale-completed>:not(.oken-sale-result){display:none!important}
+ body.eb10-signature .oken-sale-result h3{font-size:20px;margin:0;letter-spacing:-.4px}
+ body.eb10-signature .oken-sale-result p{margin:0;color:var(--oken-muted);font-size:13px}
+ body.eb10-signature .oken-sale-amount{font-size:clamp(26px,7vw,38px);color:var(--oken-accent);letter-spacing:-1px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ body.eb10-signature .oken-sale-amounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 0;border-block:1px solid var(--oken-border)}
+ body.eb10-signature .oken-sale-amounts>div{min-width:0}
+ body.eb10-signature .oken-sale-amounts span{display:block;font-size:12px;color:var(--oken-muted);margin-bottom:5px}
+ body.eb10-signature .oken-sale-amounts b{font-size:15px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+ body.eb10-signature .oken-sale-actions{display:grid;grid-template-columns:1fr;gap:8px}
+ body.eb10-signature .oken-sale-actions button{min-height:48px!important}
+ body.eb10-signature .oken-menu-search input::-webkit-search-cancel-button{cursor:pointer}
+ body.eb10-signature #toast{overflow-wrap:anywhere}
+ body.eb10-signature.oken-pos-mobile #toast{bottom:calc(var(--ae-dock-clearance) + 82px)!important}
+ body.eb10-signature.ae-keyboard #toast{bottom:12px!important}
+ body.eb10-signature #view-ventas .pos-ticket :is(input,select,textarea){scroll-margin-block:100px}
+}
 </style>
 </body>
 </html>
