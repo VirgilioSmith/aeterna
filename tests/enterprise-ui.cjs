@@ -122,6 +122,27 @@ async function run(){
      assert.ok(await page.locator('#v3-command-back').evaluate(e=>e.classList.contains('open')));
      await page.locator('.ae-command-close').click();assert.ok(await page.locator('#v3-command-back').evaluate(e=>!e.classList.contains('open')));
     });
+    if([390,1440].includes(width))await check('global search across group and company',async()=>{
+     await page.evaluate(()=>go('dashboard'));
+     const trigger=page.locator('#command-trigger');
+     const search=page.locator('#v3-command-input');
+     await trigger.click();
+     await search.fill('filosofia');
+     await page.locator('#v3-command-results button').getByText('Filosofía').waitFor();
+     await search.press('Enter');
+     await page.waitForFunction(()=>view==='filosofia');
+     await trigger.click();
+     await search.fill('inventario');
+     const result=page.locator('#v3-command-results button').filter({hasText:'Inventario'}).first();
+     await result.focus();
+     await result.press('Enter');
+     await page.waitForFunction(()=>view==='inventario');
+     await trigger.click();
+     await search.fill('zz-no-result');
+     assert.equal(await page.locator('#oken-command-status').innerText(),'Sin coincidencias');
+     await search.press('Escape');
+     assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+    });
     await check('product form opens and closes',async()=>{
      await page.evaluate(()=>{go('inventario');formProduct(null);});
      await page.locator('#p-name').fill('Producto QA');
