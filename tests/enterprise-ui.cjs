@@ -149,7 +149,16 @@ async function run(){
       assert.equal(await page.evaluate(()=>JSON.stringify(cart)),before);
       await page.locator('.oken-pos-back').click();
       await page.locator('.oken-mobile-ticket').click();
-      await page.evaluate(()=>{cart=[];renderCart();savePOSDraft();});
+      const checkout=page.locator('.oken-mobile-checkout');await checkout.waitFor({state:'visible'});
+      assert.ok(await checkout.isEnabled());
+      const box=await checkout.boundingBox();assert.ok(box&&box.y+box.height<=height&&box.x>=0&&box.x+box.width<=width+1,'Checkout outside viewport');
+      const countBefore=await page.evaluate(()=>state.ventas.length);
+      await checkout.click();
+      await page.waitForFunction(count=>state.ventas.length===count+1&&cart.length===0,countBefore,{timeout:10000});
+      const sale=await page.evaluate(name=>({total:state.ventas.at(-1).total,paid:state.ventas.at(-1).cobrado,stock:stock(state.catalogo.find(p=>p.nombre===name).id)}),fixture);
+      assert.deepEqual(sale,{total:125,paid:50,stock:4});
+      await page.waitForFunction(()=>document.querySelector('.oken-mobile-checkout')?.disabled===true);
+
      }
      await page.evaluate(()=>go('inventario'));
     });
