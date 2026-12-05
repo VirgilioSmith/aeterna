@@ -1,10 +1,10 @@
-aeterna. | ECOSISTEMA EMPRESARIAL 11.0
+Öken | ERP EMPRESARIAL 11.0
 
 APERTURA
 Extrae el ZIP y abre index.html o el archivo real HTML. La edición DEMO es independiente y contiene ejemplos ficticios. No la uses para operaciones reales.
 
 ESTRUCTURA
-aeterna es el núcleo estratégico. La pestaña Grupo reúne visión, empresas, arquitectura de mercado, experiencia y validación, recursos compartidos y filosofía. La pestaña Empresa conserva los módulos operativos de El Bien (POS, caja, agenda, CRM, compras, inventario y Kardex, catálogo, marketing, finanzas, metas, analítica y ajustes).
+Öken es el núcleo estratégico. La pestaña Grupo reúne visión, empresas, arquitectura de mercado, experiencia y validación, recursos compartidos y filosofía. La pestaña Empresa conserva los módulos operativos de El Bien (POS, caja, agenda, CRM, compras, inventario y Kardex, catálogo, marketing, finanzas, metas, analítica y ajustes).
 
 La arquitectura usa tres maestros relacionados por identificadores: macrocategoría -> nicho -> subnicho. Los productos planificados se asocian a un subnicho y a una empresa. El catálogo operativo de cada empresa conserva sus registros previos, con precio y stock por lotes reales. Precio y stock objetivo de los productos planificados no generan ventas ni movimientos de inventario.
 

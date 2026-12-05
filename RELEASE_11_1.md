@@ -1,4 +1,4 @@
-# aeterna 11.1 — Mobile & Reliability
+# Öken 11.1 — Mobile & Reliability
 
 - Navegación contextual Grupo/Empresa, controles táctiles, formularios adaptados al teclado, áreas seguras y tablas desplazables accesibles.
 - POS en una columna móvil, diálogos y avisos de almacenamiento mejorados.
