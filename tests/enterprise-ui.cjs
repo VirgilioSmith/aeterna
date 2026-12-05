@@ -211,6 +211,19 @@ async function run(){
      const b=await page.locator('#mobile-nav').boundingBox();assert.ok(b&&b.y+b.height<=height+1&&b.x>=0&&b.x+b.width<=width+1,'Dock outside viewport');
      const buttons=await page.locator('#mobile-nav button').all();assert.equal(buttons.length,5);
      for(const btn of buttons){const box=await btn.boundingBox();assert.ok(box&&box.width>=44&&box.height>=44,'Small dock target');}
+     assert.ok(b.width<=390&&b.height<=58,'Dock should be compact');
+     assert.equal(await page.locator('#mobile-nav [aria-current="page"]').count(),1);
+     const active=page.locator('#mobile-nav [aria-current="page"] .oken-dock-icon');
+     assert.equal(await active.count(),1);
+     await page.evaluate(()=>document.body.classList.add('ae-keyboard'));
+     await page.locator('#mobile-nav').waitFor({state:'hidden'});
+     await page.evaluate(()=>document.body.classList.remove('ae-keyboard'));
+     await page.locator('#mobile-nav').waitFor({state:'visible'});
+     await page.locator('#mobile-nav [data-view="more"]').click();
+     await page.locator('#mobile-nav').waitFor({state:'hidden'});
+     await page.locator('#sidetray .oken-menu-close').click();
+     await page.locator('#mobile-nav').waitFor({state:'visible'});
+
     });
     await check('navigation timing recorded',async()=>{
      const perf=await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];return {domInteractive:n?.domInteractive,loadEventEnd:n?.loadEventEnd};});

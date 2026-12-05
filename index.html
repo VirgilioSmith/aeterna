@@ -2643,7 +2643,7 @@ function dock(){
  const items=group?[['chora','group','Grupo'],['empresas','company','Empresas'],['mercado','market','Mercado'],['dashboard','home','Operar'],['more','more','Más']]:[['dashboard','home','Inicio'],['ventas','pos','POS'],['caja','cash','Caja'],['inventario','stock','Stock'],['more','more','Más']];
  const selected=items.some(([id])=>id===view)?view:'more';
  node.setAttribute('role','navigation');node.setAttribute('aria-label',group?'Navegación del grupo':'Navegación de empresa');
- node.innerHTML=items.map(([id,i,label])=>'<button type="button" class="ae-dock-item '+(selected===id?'active':'')+'" data-view="'+id+'" '+(selected===id?'aria-current="page"':'')+'>'+svg(i)+'<span>'+label+'</span></button>').join('');
+ node.innerHTML=items.map(([id,i,label])=>'<button type="button" class="ae-dock-item '+(selected===id?'active':'')+'" data-view="'+id+'" '+(selected===id?'aria-current="page"':'')+'><span class="oken-dock-icon">'+svg(i)+'</span><span class="oken-dock-label">'+label+'</span></button>').join('');
 }
 const appearanceKey=OKEN_STORAGE.appearance;
 const appearanceMedia=matchMedia('(prefers-color-scheme: dark)');
@@ -3199,6 +3199,65 @@ body.eb10-signature .pos-product .pos-product-main small{white-space:normal;over
  body.eb10-signature.oken-pos-mobile #toast{bottom:calc(var(--ae-dock-clearance) + 82px)!important}
  body.eb10-signature.ae-keyboard #toast{bottom:12px!important}
  body.eb10-signature #view-ventas .pos-ticket :is(input,select,textarea){scroll-margin-block:100px}
+}
+</style>
+
+<style id="oken-dock-11-10">
+/* Öken: single compact bottom navigation contract, scoped to mobile. */
+@media(max-width:1020px){
+ :root{--ae-dock-height:58px;--ae-dock-offset:4px}
+ body.eb10-signature #mobile-nav{
+  box-sizing:border-box;min-height:0!important;max-height:var(--ae-dock-height)!important;
+  max-width:390px!important;width:auto!important;height:var(--ae-dock-height)!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0!important;padding:3px 5px!important;
+  inset:auto max(12px,env(safe-area-inset-right,0px)) calc(var(--ae-safe-bottom) + var(--ae-dock-offset)) max(12px,env(safe-area-inset-left,0px))!important;
+  align-items:center!important;justify-items:stretch;overflow:visible;
+  border:1px solid var(--oken-border)!important;border-radius:22px!important;
+  background:var(--oken-surface)!important;box-shadow:0 3px 16px #142d2014!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ body.eb10-signature #mobile-nav button.ae-dock-item{
+  box-sizing:border-box;position:relative;min-width:0!important;min-height:44px!important;height:50px!important;max-height:50px!important;
+  width:100%!important;gap:2px!important;padding:1px 0!important;border-radius:15px!important;
+  background:transparent!important;color:var(--oken-muted)!important;box-shadow:none!important;
+  font-weight:600!important;transform:none!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+ }
+ body.eb10-signature #mobile-nav button.ae-dock-item::after{content:none!important}
+ body.eb10-signature #mobile-nav .oken-dock-icon{
+  width:42px;height:28px;display:grid;place-items:center;border-radius:12px;
+  color:inherit;flex:none;transition:background-color .15s ease,color .15s ease;
+ }
+ body.eb10-signature #mobile-nav .oken-dock-icon svg{width:22px;height:22px;stroke-width:1.8}
+ body.eb10-signature #mobile-nav .oken-dock-label{
+  font-size:10px!important;line-height:12px!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ }
+ body.eb10-signature #mobile-nav button.ae-dock-item.active{color:var(--oken-accent)!important;font-weight:750!important;background:transparent!important}
+ body.eb10-signature #mobile-nav button.ae-dock-item.active .oken-dock-icon{background:#116b55;color:#fff}
+ html:is([data-oken-theme="dark"],[data-oken-theme="black"]) body.eb10-signature #mobile-nav button.ae-dock-item.active{background:transparent!important;color:var(--oken-accent)!important}
+ html:is([data-oken-theme="dark"],[data-oken-theme="black"]) body.eb10-signature #mobile-nav button.ae-dock-item.active .oken-dock-icon{background:var(--oken-accent);color:#10251a}
+ body.eb10-signature #mobile-nav button.ae-dock-item:active .oken-dock-icon{transform:scale(.94)}
+ body.eb10-signature.ae-keyboard #mobile-nav,body.eb10-signature.ae-keyboard #eb6-mobile-add{display:none!important}
+ body.eb10-signature:has(.modalback.open,.v3-command-back.open,.v3-register-back.open,#sidetray.open,.ch-dialog[open]) #mobile-nav{visibility:hidden!important;pointer-events:none!important}
+ body.eb10-signature .section.active{scroll-padding-bottom:calc(var(--ae-dock-clearance) + 16px)}
+ body.eb10-signature .oken-mobile-ticket:not([hidden]),body.eb10-signature .oken-mobile-checkout:not([hidden]){bottom:calc(var(--ae-dock-clearance) + 8px);max-width:390px;margin-inline:auto}
+}
+@media(max-width:360px){
+ body.eb10-signature #mobile-nav{inset-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))!important}
+ body.eb10-signature #mobile-nav .oken-dock-label{font-size:9.5px!important}
+}
+@media(max-width:1020px) and (max-height:460px) and (orientation:landscape){
+ :root{--ae-dock-height:52px}
+ body.eb10-signature #mobile-nav{padding-block:2px!important}
+ body.eb10-signature #mobile-nav button.ae-dock-item{height:46px!important;max-height:46px!important}
+ body.eb10-signature #mobile-nav .oken-dock-icon{height:25px}
+ body.eb10-signature #mobile-nav .oken-dock-icon svg{width:20px;height:20px}
+ body.eb10-signature #sidetray.open .sidebar{overflow-y:auto!important;overscroll-behavior:contain;justify-content:flex-start}
+ body.eb10-signature #sidetray .eb7-sidebar-head{display:none!important}
+ body.eb10-signature #sidetray .navscroll{flex:0 0 auto!important;min-height:48px!important;overflow:visible!important}
+ body.eb10-signature #sidetray .oken-menu-head,body.eb10-signature #sidetray .oken-menu-tools,body.eb10-signature #sidetray .ch-switch,body.eb10-signature #sidetray .oken-appearance{flex:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.eb10-signature #mobile-nav .oken-dock-icon{transition:none!important;transform:none!important}
 }
 </style>
 </body>

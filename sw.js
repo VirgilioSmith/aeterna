@@ -1,5 +1,5 @@
 /* Öken · PWA shell cache. Database remains IndexedDB; no transactions cached. */
-const CACHE='oken-shell-v11.9.1';
+const CACHE='oken-shell-v11.10.0';
 // Prior cache namespaces are cleaned up during activation; they contain no business records.
 const OLD_CACHE_PREFIXES=['chora-shell-','aeterna-shell-','oken-shell-'];
 const SHELL=['./index.html','./manifest.webmanifest','./icon.svg'];
