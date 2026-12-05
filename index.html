@@ -2628,8 +2628,9 @@ function dock(){
  const node=document.getElementById('mobile-nav');if(!node)return;
  const group=document.body.classList.contains('chora-group');
  const items=group?[['chora','group','Grupo'],['empresas','company','Empresas'],['mercado','market','Mercado'],['dashboard','home','Operar'],['more','more','Más']]:[['dashboard','home','Inicio'],['ventas','pos','POS'],['caja','cash','Caja'],['inventario','stock','Stock'],['more','more','Más']];
+ const selected=items.some(([id])=>id===view)?view:'more';
  node.setAttribute('role','navigation');node.setAttribute('aria-label',group?'Navegación del grupo':'Navegación de empresa');
- node.innerHTML=items.map(([id,i,label])=>'<button type="button" class="ae-dock-item '+(view===id?'active':'')+'" data-view="'+id+'" '+(view===id?'aria-current="page"':'')+'>'+svg(i)+'<span>'+label+'</span></button>').join('');
+ node.innerHTML=items.map(([id,i,label])=>'<button type="button" class="ae-dock-item '+(selected===id?'active':'')+'" data-view="'+id+'" '+(selected===id?'aria-current="page"':'')+'>'+svg(i)+'<span>'+label+'</span></button>').join('');
 }
 const appearanceKey='aeterna.ui.appearance.v1';
 const appearanceMedia=matchMedia('(prefers-color-scheme: dark)');
@@ -2658,6 +2659,20 @@ function prepareMobileMenu(){
  header.innerHTML='<strong>Espacio de trabajo</strong><button type="button" class="oken-menu-close" aria-label="Cerrar navegación">✕</button>';
  side.prepend(header);
  header.querySelector('button').addEventListener('click',()=>{tray.classList.remove('open');document.querySelector('#mobile-nav [data-view="more"]')?.focus({preventScroll:true});});
+ const nav=side.querySelector('.navscroll');if(!nav)return;
+ const tools=document.createElement('div');tools.className='oken-menu-tools';
+ tools.innerHTML='<label class="oken-menu-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Buscar módulo" aria-label="Buscar módulo en el menú" autocomplete="off"></label><div class="oken-menu-empty" role="status" hidden>No encontramos módulos.</div>';
+ nav.before(tools);
+ const input=tools.querySelector('input'),empty=tools.querySelector('.oken-menu-empty');
+ const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const entries=Array.from(nav.querySelectorAll('button[data-view]')).filter(el=>!el.closest('[hidden]')&&!el.closest('.ch-side-note'));
+ input.addEventListener('input',()=>{
+  const query=normalize(input.value);let count=0;
+  for(const el of entries){const label=normalize(el.textContent+' '+(el.title||'')+' '+(navTitle[el.dataset.view]||''));const match=!query||label.includes(query);el.classList.toggle('oken-menu-filtered',!match);if(match)count++;}
+  for(const group of nav.querySelectorAll('.eb7-navgroup:not([hidden])')){const buttons=Array.from(group.querySelectorAll('button[data-view]'));group.classList.toggle('oken-menu-filtered',!!query&&buttons.length>0&&buttons.every(b=>b.classList.contains('oken-menu-filtered')));}
+  empty.hidden=!query||count>0;
+ });
+ input.addEventListener('keydown',event=>{if(event.key!=='Enter')return;event.preventDefault();const match=entries.filter(el=>!el.classList.contains('oken-menu-filtered')&&el.getClientRects().length);if(match.length===1)match[0].click();});
 }
 const previousNav=renderNav;renderNav=function(){const r=previousNav.apply(this,arguments);dock();appearanceControls();prepareMobileMenu();return r;};dock();appearanceControls();prepareMobileMenu();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('sidetray')?.classList.contains('open')){document.getElementById('sidetray').classList.remove('open');document.querySelector('#mobile-nav [data-view="more"]')?.focus({preventScroll:true});}});
@@ -2764,6 +2779,7 @@ function okenHomeLayout(active,mobile){
  if(values.length!==3||values.some(v=>!v))return;
  const overview=document.createElement('section');overview.className='oken-home-summary';overview.setAttribute('aria-label','Resumen financiero');
  const heading=document.createElement('h2');heading.textContent=group?'Resumen del grupo':'Resumen de la empresa';overview.append(heading);
+ const periodLine=document.createElement('div');periodLine.className='oken-home-period';periodLine.textContent=document.querySelector('#period-select')?.selectedOptions[0]?.textContent||'';overview.append(periodLine);
  const grid=document.createElement('div');grid.className='oken-home-metrics';
  ['Ingresos','Egresos','Neto'].forEach((label,i)=>{const item=document.createElement('article'),name=document.createElement('span'),value=document.createElement('strong');name.textContent=label;value.textContent=values[i];item.append(name,value);if(i===2&&metrics.children[i].querySelector('strong')?.classList.contains('ch-negative')||i===2&&metrics.children[i].classList.contains('negative'))item.classList.add('oken-home-negative');grid.append(item);});overview.append(grid);
  const note=document.createElement('p');note.className='oken-home-note';note.textContent='Período seleccionado · ingresos cobrados menos egresos registrados.';overview.append(note);
@@ -2771,6 +2787,12 @@ function okenHomeLayout(active,mobile){
  const details=document.createElement('details');details.className='oken-home-details';details.open=okenHomeExpanded.get(active.id)===true;
  const toggle=document.createElement('summary');toggle.textContent='Información y operaciones del '+(group?'grupo':'negocio');details.append(toggle);
  const original=document.createElement('div');original.className='oken-home-original';original.append(...Array.from(host.childNodes));details.append(original);host.append(overview,details);
+ const quick=document.createElement('section');quick.className='oken-home-quick';quick.setAttribute('aria-label','Operaciones frecuentes');
+ const qh=document.createElement('h2');qh.textContent='Accesos directos';quick.append(qh);
+ const qgrid=document.createElement('div');qgrid.className='oken-home-quick-grid';
+ const actions=group?[['empresas','company','Empresas'],['mercado','market','Mercado'],['dashboard','home','Operar'],['sinergias','group','Recursos']]:[['ventas','pos','Nueva venta'],['caja','cash','Caja'],['inventario','stock','Inventario'],['agenda','more','Agenda']];
+ for(const [route,ic,label] of actions){const button=document.createElement('button');button.type='button';button.dataset.view=route;button.innerHTML=svg(ic)+'<span>'+label+'</span>';qgrid.append(button);}
+ quick.append(qgrid);overview.after(quick);
  details.addEventListener('toggle',()=>{if(details.isConnected)okenHomeExpanded.set(active.id,details.open);});
 }
 function annotate(){
@@ -3065,6 +3087,44 @@ body.eb10-signature .pos-product .pos-product-main small{white-space:normal;over
  body.eb10-signature #view-ventas :is(.pos-ticket,.pos-catalog,.os-records){scroll-margin-top:60px}
  body.eb10-signature .oken-mobile-checkout:not([hidden]){min-height:48px;padding-block:5px}
 }
+</style>
+
+<style id="oken-mobile-11-8">
+/* A task-first mobile workspace; desktop styles and data engines remain unchanged. */
+.oken-menu-tools,.oken-home-quick,.oken-home-period{display:none}
+@media(max-width:1020px){
+ body.eb10-signature .oken-home-summary{padding:16px;border-radius:18px}
+ body.eb10-signature .oken-home-summary h2{margin:0 0 4px;font-size:19px;font-weight:750;letter-spacing:-.45px}
+ body.eb10-signature .oken-home-period{display:block;color:var(--oken-muted);font-size:12px;margin-bottom:15px}
+ body.eb10-signature .oken-home-metrics{gap:8px}
+ body.eb10-signature .oken-home-metrics article{background:transparent;border:0;border-radius:0;padding:7px 4px}
+ body.eb10-signature .oken-home-metrics article:nth-child(2){border-left:1px solid var(--oken-border);padding-left:12px}
+ body.eb10-signature .oken-home-metrics article:last-child{border-top:1px solid var(--oken-border);padding-top:12px;margin-top:4px}
+ body.eb10-signature .oken-home-metrics strong{letter-spacing:-.6px}
+ body.eb10-signature .oken-home-quick{display:block;padding:14px 12px;background:var(--oken-surface);border:1px solid var(--oken-border);border-radius:16px;color:var(--oken-text)}
+ body.eb10-signature .oken-home-quick h2{font-size:14px;font-weight:750;margin:0 0 12px}
+ body.eb10-signature .oken-home-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ body.eb10-signature .oken-home-quick-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:74px;border:0;border-radius:12px;background:var(--oken-raised);color:var(--oken-text);font-size:11px;font-weight:650;text-align:center;padding:8px 3px;touch-action:manipulation}
+ body.eb10-signature .oken-home-quick-grid button:first-child{background:#116b55;color:white}
+ body.eb10-signature .oken-home-quick-grid svg{width:22px;height:22px;flex:none}
+ body.eb10-signature .oken-home-quick-grid span{overflow-wrap:anywhere}
+ body.eb10-signature .oken-home-details{padding:12px 14px}
+ body.eb10-signature #sidetray.open .sidebar{top:max(0px,env(safe-area-inset-top,0px))!important;left:max(0px,env(safe-area-inset-left,0px))!important;bottom:var(--ae-safe-bottom)!important;width:min(100%,420px)!important;border-radius:0 18px 18px 0!important;padding:14px!important}
+ body.eb10-signature #sidetray .oken-menu-head{margin:0 0 4px}
+ body.eb10-signature #sidetray .oken-menu-tools{display:block;flex:none;margin:3px 0 9px}
+ body.eb10-signature #sidetray .oken-menu-search{display:flex;align-items:center;gap:9px;padding:0 11px;background:var(--oken-raised);border:1px solid var(--oken-border);border-radius:11px;color:var(--oken-muted)}
+ body.eb10-signature #sidetray .oken-menu-search input{background:transparent!important;border:0!important;color:var(--oken-text)!important;width:100%;font-size:16px;min-height:46px;outline-offset:-2px}
+ body.eb10-signature #sidetray .oken-menu-empty:not([hidden]){font-size:12px;color:var(--oken-muted);padding:10px 0}
+ body.eb10-signature #sidetray .oken-menu-filtered{display:none!important}
+ body.eb10-signature #sidetray .navscroll .navbtn.eb7-navitem{min-height:46px!important;height:auto!important;max-height:none!important;padding:6px 8px!important;font-size:13px!important}
+ body.eb10-signature #sidetray .navscroll .ch-navitem{min-height:46px!important;height:auto!important;font-size:13px}
+ body.eb10-signature #sidetray .ch-switch button{min-height:44px!important}
+ body.eb10-signature #sidetray .oken-appearance{margin-bottom:0}
+ body.eb10-signature #mobile-nav .ae-dock-item{font-weight:650!important}
+ body.eb10-signature #mobile-nav .ae-dock-item.active{font-weight:780!important}
+ body.eb10-signature #mobile-nav .ae-dock-item svg{stroke-width:1.8}
+}
+@media(max-width:360px){body.eb10-signature .oken-home-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.eb10-signature .oken-home-quick-grid button{min-height:60px}}
 </style>
 </body>
 </html>

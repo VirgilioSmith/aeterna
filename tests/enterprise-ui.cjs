@@ -180,6 +180,20 @@ async function run(){
      assert.equal(await page.locator('#sidetray').evaluate(el=>el.classList.contains('open')),false);
      await page.evaluate(()=>go('inventario'));await shortcut.waitFor({state:'hidden'});
     });
+    if(width<=1020)await check('mobile quick actions and menu search',async()=>{
+     await page.evaluate(()=>go('dashboard'));
+     const quick=page.locator('.oken-home-quick');await quick.waitFor({state:'visible'});
+     assert.equal(await quick.locator('button').count(),4);
+     await quick.locator('[data-view="caja"]').click();
+     await page.waitForFunction(()=>view==='caja');
+     await page.locator('#mobile-nav [data-view="more"]').click();
+     const search=page.locator('.oken-menu-search input');await search.fill('zz-no-module');
+     await page.locator('.oken-menu-empty').waitFor({state:'visible'});
+     await search.fill('inventario');
+     await page.locator('.oken-menu-empty').waitFor({state:'hidden'});
+     const matches=page.locator('#sidetray .navscroll button[data-view="inventario"]:visible');assert.ok(await matches.count()>0);
+     await matches.first().click();await page.waitForFunction(()=>view==='inventario');
+    });
     if(width<=1020)await check('mobile dock stays within viewport',async()=>{
      const b=await page.locator('#mobile-nav').boundingBox();assert.ok(b&&b.y+b.height<=height+1&&b.x>=0&&b.x+b.width<=width+1,'Dock outside viewport');
      const buttons=await page.locator('#mobile-nav button').all();assert.equal(buttons.length,5);
