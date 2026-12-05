@@ -192,7 +192,7 @@ async function run(){
     });
     if(width<=1020)await check('mobile quick actions and menu search',async()=>{
      await page.evaluate(()=>go('dashboard'));
-     const quick=page.locator('.oken-home-quick');await quick.waitFor({state:'visible'});
+     const quick=page.locator('#view-dashboard.active .oken-home-quick');await quick.waitFor({state:'visible'});
      assert.equal(await quick.locator('button').count(),4);
      await quick.locator('[data-view="caja"]').click();
      await page.waitForFunction(()=>view==='caja');
