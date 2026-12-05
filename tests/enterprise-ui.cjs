@@ -80,6 +80,18 @@ async function run(){
     await check('responsive POS geometry and breakpoint behavior',async()=>{
      await page.evaluate(()=>go('ventas'));
      await page.locator('.pos-workspace').waitFor({state:'visible'});
+     if(width<=1020){
+      await page.locator('.oken-pos-stages').waitFor({state:'visible'});
+      await page.locator('.pos-catalog').waitFor({state:'visible'});
+      await page.locator('.pos-ticket').waitFor({state:'hidden'});
+      await page.locator('.oken-pos-stages [data-oken-pos-stage="ticket"]').click();
+      await page.locator('.pos-ticket').waitFor({state:'visible'});
+      assert.ok(await page.locator('.pos-catalog').isHidden());
+      const b=await page.locator('.pos-ticket').boundingBox();assert.ok(b&&b.x>=-2&&b.x+b.width<=width+2,'Mobile ticket clipped');
+      await page.locator('.oken-pos-back').click();
+      await page.locator('.pos-catalog').waitFor({state:'visible'});
+      return;
+     }
      const geometry=await page.evaluate(()=>{
       const area=document.querySelector('.pos-workspace'),catalog=document.querySelector('.pos-catalog'),ticket=document.querySelector('.pos-ticket');
       const a=catalog.getBoundingClientRect(),b=ticket.getBoundingClientRect(),w=area.getBoundingClientRect();
@@ -124,6 +136,21 @@ async function run(){
      await page.reload();
      await page.waitForFunction(name=>state?.catalogo?.some(p=>p.nombre===name),fixture,{timeout:15000});
      assert.equal(await page.evaluate(name=>stock(state.catalogo.find(p=>p.nombre===name).id),fixture),5);
+     if(width===390){
+      await page.evaluate(()=>go('ventas'));
+      await page.locator('#pos-search').fill(fixture);
+      await page.locator('#pos-products [data-action="pos-quick-add"]').first().click();
+      const before=await page.evaluate(()=>JSON.stringify(cart));
+      await page.locator('.oken-mobile-ticket').click();
+      await page.locator('#s-paid').fill('50');
+      await page.locator('.oken-pos-back').click();
+      await page.locator('.oken-pos-stages [data-oken-pos-stage="ticket"]').click();
+      assert.equal(await page.locator('#s-paid').inputValue(),'50');
+      assert.equal(await page.evaluate(()=>JSON.stringify(cart)),before);
+      await page.locator('.oken-pos-back').click();
+      await page.locator('.oken-mobile-ticket').click();
+      await page.evaluate(()=>{cart=[];renderCart();savePOSDraft();});
+     }
      await page.evaluate(()=>go('inventario'));
     });
     await check('accessibility scan (report only)',async()=>{
@@ -136,6 +163,9 @@ async function run(){
      const shortcut=page.locator('.oken-mobile-ticket');await shortcut.waitFor({state:'visible'});
      assert.ok((await shortcut.innerText()).includes('Ticket actual'));
      await shortcut.click();assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('pos-ticket')),true);
+     await page.locator('.oken-pos-back').click();await shortcut.waitFor({state:'visible'});
+     await page.locator('.oken-pos-stages [data-oken-pos-stage="history"]').click();await page.locator('#view-ventas .os-records').waitFor({state:'visible'});
+     await page.locator('.oken-pos-stages [data-oken-pos-stage="catalog"]').click();await page.locator('.pos-catalog').waitFor({state:'visible'});
      await page.locator('#mobile-nav [data-view="more"]').click();
      await page.locator('#sidetray .oken-menu-close').click();
      assert.equal(await page.locator('#sidetray').evaluate(el=>el.classList.contains('open')),false);

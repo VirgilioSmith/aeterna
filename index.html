@@ -2667,18 +2667,63 @@ const tablePreferences=new Map();
 try{const saved=JSON.parse(localStorage.getItem('aeterna.ui.recordViews.v1')||'[]');if(Array.isArray(saved))for(const pair of saved.slice(-100))if(Array.isArray(pair)&&typeof pair[0]==='string'&&['table','cards'].includes(pair[1]))tablePreferences.set(pair[0],pair[1]);}catch(_){}
 function saveRecordPreferences(){try{localStorage.setItem('aeterna.ui.recordViews.v1',JSON.stringify(Array.from(tablePreferences).slice(-100)));}catch(_){}}
 
+/* Mobile POS stages share the existing DOM and draft; no transaction logic is duplicated. */
+let posStage='catalog';
+let posStageRoot=null;
+let posStageCompany=null;
+let posStageScroll={catalog:0,ticket:0,history:0};
+const posStageNames={catalog:'Catálogo',ticket:'Ticket',history:'Historial'};
+function syncPosStages(){
+ const root=document.getElementById('view-ventas');
+ if(view!=='ventas'||!root?.classList.contains('active')){
+  posStage='catalog';posStageRoot=null;posStageCompany=null;posStageScroll={catalog:0,ticket:0,history:0};return;
+ }
+ const work=root.querySelector('.pos-workspace'),ticket=root.querySelector('.pos-ticket'),catalog=root.querySelector('.pos-catalog'),history=root.querySelector('.os-records');
+ if(!work||!ticket||!catalog||!history)return;
+ if(posStageCompany!==choraSelectedId){posStage='catalog';posStageCompany=choraSelectedId;posStageScroll={catalog:0,ticket:0,history:0};}
+ posStageRoot=root;
+ if(!root.querySelector('.oken-pos-stages')){
+  const nav=document.createElement('nav');nav.className='oken-pos-stages';nav.setAttribute('aria-label','Espacios del punto de venta');
+  nav.innerHTML=Object.entries(posStageNames).map(([id,label],i)=>'<button type="button" data-oken-pos-stage="'+id+'"><span class="oken-stage-number">'+(i+1)+'</span><span>'+label+'</span></button>').join('');
+  work.before(nav);
+  nav.addEventListener('click',event=>{const btn=event.target.closest('[data-oken-pos-stage]');if(btn)setPosStage(btn.dataset.okenPosStage,true);});
+ }
+ if(!ticket.querySelector('.oken-pos-back')){
+  const back=document.createElement('button');back.type='button';back.className='oken-pos-back';back.textContent='← Seguir añadiendo productos';
+  back.addEventListener('click',()=>setPosStage('catalog',true));ticket.prepend(back);
+ }
+ if(root.dataset.okenPosStage!==posStage)root.dataset.okenPosStage=posStage;
+ root.querySelectorAll('[data-oken-pos-stage]').forEach(btn=>{
+  const active=btn.dataset.okenPosStage===posStage;
+  if(btn.getAttribute('aria-pressed')!==String(active))btn.setAttribute('aria-pressed',String(active));
+ });
+}
+function setPosStage(stage,focus=false){
+ if(!Object.hasOwn(posStageNames,stage)||view!=='ventas'||!media.matches)return;
+ const root=document.getElementById('view-ventas');if(!root)return;
+ if(posStage!==stage){posStageScroll[posStage]=window.scrollY;posStage=stage;}
+ syncPosStages();syncMobileTicket();
+ const el=root.querySelector(stage==='ticket'?'.pos-ticket':stage==='history'?'.os-records':'.pos-catalog');
+ if(!el)return;
+ if(focus){el.tabIndex=-1;el.focus({preventScroll:true});}
+ requestAnimationFrame(()=>{
+  if(view!=='ventas'||posStage!==stage||!media.matches)return;
+  if(stage==='ticket')el.scrollIntoView({block:'start',behavior:'instant'});
+  else if(posStageScroll[stage]>0)window.scrollTo({top:posStageScroll[stage],behavior:'instant'});
+  else root.querySelector('.oken-pos-stages')?.scrollIntoView({block:'start',behavior:'instant'});
+ });
+}
 const mobileTicket=document.createElement('button');
 mobileTicket.type='button';mobileTicket.className='oken-mobile-ticket';mobileTicket.hidden=true;
 mobileTicket.innerHTML='<span><small>Ticket actual</small><strong class="oken-ticket-total">RD$ 0.00</strong></span><span class="oken-ticket-count">0 unidades</span><span class="oken-ticket-arrow" aria-hidden="true">→</span>';
 document.body.appendChild(mobileTicket);
 mobileTicket.addEventListener('click',()=>{
- const target=document.querySelector('#view-ventas.active .pos-ticket');
- if(!target)return;target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ setPosStage('ticket',true);
 });
 function syncMobileTicket(){
  const active=view==='ventas'&&media.matches&&!!document.querySelector('#view-ventas.active .pos-ticket');
  document.body.classList.toggle('oken-pos-mobile',active);
- mobileTicket.hidden=!active;
+ mobileTicket.hidden=!active||posStage==='ticket';
  if(!active)return;
  const total=document.getElementById('pos-grand-total')?.textContent||'RD$ 0.00';
  const count=document.getElementById('pos-items-count')?.textContent||'0 unidades';
@@ -2712,6 +2757,7 @@ function okenHomeLayout(active,mobile){
 function annotate(){
  const active=document.querySelector('.section.active');if(!active)return;
  okenHomeLayout(active,media.matches);
+ syncPosStages();
  syncMobileTicket();
  for(const el of active.querySelectorAll('.tablewrap,.ch-scroll,.scrollblock,.eb5-scroll,.eb7-k-tbl-wrap')){
   if(!el.querySelector('table'))continue;
@@ -2918,6 +2964,38 @@ body.eb10-signature .pos-finish{white-space:normal!important}
  body.eb10-signature .pos-ticket{scroll-margin-top:12px}
  body.eb10-signature .modalback .modal{scroll-padding-top:58px}
 }
+</style>
+
+<style id="oken-experience-11-6">
+/* Task-focused mobile POS: no duplicated inputs, no duplicated business data. */
+.oken-pos-stages,.oken-pos-back{display:none}
+body.eb10-signature .pos-catalog:focus,body.eb10-signature .os-records:focus{outline:none}
+body.eb10-signature .pos-product:active:not(:disabled){transform:scale(.985)}
+body.eb10-signature .pos-product:focus-visible{outline:2px solid var(--oken-accent);outline-offset:2px}
+body.eb10-signature .pos-ticket .ticket-total{font-variant-numeric:tabular-nums}
+body.eb10-signature .pos-product .pos-product-main small{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:1020px){
+ body.eb10-signature .app,body.eb10-signature .workspace,body.eb10-signature .ch-content{width:100%!important;min-width:0!important;box-sizing:border-box}
+ body.eb10-signature #view-ventas .oken-pos-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:12px 0;background:var(--oken-raised);border:1px solid var(--oken-border);border-radius:14px;scroll-margin-top:calc(var(--oken-header-height,72px) + 12px)}
+ body.eb10-signature .oken-pos-stages button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:46px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--oken-muted);font-size:12px;font-weight:750;touch-action:manipulation}
+ body.eb10-signature .oken-pos-stages button[aria-pressed="true"]{background:var(--oken-surface);border-color:var(--oken-border);color:var(--oken-accent)}
+ body.eb10-signature .oken-stage-number{display:grid;place-items:center;flex:none;border-radius:50%;width:19px;height:19px;background:var(--oken-surface);color:var(--oken-muted);font-size:10px;font-weight:800}
+ body.eb10-signature .oken-pos-stages button[aria-pressed="true"] .oken-stage-number{background:var(--oken-accent);color:var(--oken-canvas)}
+ body.eb10-signature #view-ventas[data-oken-pos-stage="catalog"] :is(.pos-ticket,.os-records),body.eb10-signature #view-ventas[data-oken-pos-stage="ticket"] :is(.pos-catalog,.os-records),body.eb10-signature #view-ventas[data-oken-pos-stage="history"] .pos-workspace{display:none!important}
+ body.eb10-signature #view-ventas:not([data-oken-pos-stage="catalog"]) :is(.eb8-fastkeys,.eb6-pos-operating,.pos-status){display:none!important}
+ body.eb10-signature #view-ventas[data-oken-pos-stage="ticket"]{padding-bottom:calc(var(--ae-dock-clearance) + 18px)!important}
+ body.eb10-signature .oken-pos-back{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:44px;max-width:100%;padding:8px 12px;margin:0 0 14px;border:1px solid var(--oken-border);border-radius:10px;background:var(--oken-raised);color:var(--oken-accent);font-size:13px;font-weight:750;touch-action:manipulation}
+ body.eb10-signature #view-ventas[data-oken-pos-stage="history"] .os-records{scroll-margin-top:calc(var(--oken-header-height,72px) + 12px)}
+ body.eb10-signature #view-ventas[data-oken-pos-stage="ticket"] .pos-ticket{padding-bottom:18px!important}
+}
+@media(max-width:360px){body.eb10-signature .oken-pos-stages button{gap:3px;font-size:11px}body.eb10-signature .oken-stage-number{width:16px;height:16px}}
+@media(min-width:1021px){
+ body.eb10-signature .pos-product{min-height:66px}
+ body.eb10-signature .pos-catalog .pos-search-row{gap:8px}
+ body.eb10-signature .pos-catalog .pos-search-box input{min-height:44px}
+ body.eb10-signature .pos-ticket .pos-finish{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){body.eb10-signature .pos-product:active:not(:disabled){transform:none}}
 </style>
 </body>
 </html>
