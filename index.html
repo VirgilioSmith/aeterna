@@ -2713,7 +2713,7 @@ function annotate(){
  const active=document.querySelector('.section.active');if(!active)return;
  okenHomeLayout(active,media.matches);
  syncMobileTicket();
- for(const el of active.querySelectorAll('.tablewrap,.ch-scroll,.scrollblock')){
+ for(const el of active.querySelectorAll('.tablewrap,.ch-scroll,.scrollblock,.eb5-scroll,.eb7-k-tbl-wrap')){
   if(!el.querySelector('table'))continue;
   el.classList.add('ae-scroll-region');
   if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label','Tabla desplazable horizontalmente');
@@ -2721,7 +2721,7 @@ function annotate(){
   if(!el.hasAttribute('tabindex'))el.tabIndex=0;
  }
  if(!cardMedia.matches)return;
- const tables=active.querySelectorAll('.ch-scroll > table.ch-table,.tablewrap > table.tbl');
+ const tables=active.querySelectorAll('.ch-scroll > table.ch-table,.tablewrap > table.tbl,.eb5-scroll > table.eb5-table,.eb7-k-tbl-wrap > table.eb7-k-tbl');
  tables.forEach((table,index)=>{
   const wrapper=table.parentElement, head=table.tHead;
   const headers=head?.rows.length===1?Array.from(head.rows[0].cells):[];
@@ -2769,6 +2769,7 @@ if(workspace){
 }
 schedule();
 function viewport(){const vv=window.visualViewport;const height=vv?vv.height:window.innerHeight;root.style.setProperty('--ae-vh',Math.round(height)+'px');const el=document.activeElement;const typing=!!el&&el.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]');document.body.classList.toggle('ae-keyboard',media.matches&&typing&&window.innerHeight-height>120);}
+const okenHeader=document.querySelector('.topbar');if(okenHeader&&typeof ResizeObserver==='function'){const syncHeader=()=>root.style.setProperty('--oken-header-height',Math.ceil(okenHeader.getBoundingClientRect().height)+'px');new ResizeObserver(syncHeader).observe(okenHeader);syncHeader();}
 window.visualViewport?.addEventListener('resize',viewport,{passive:true});window.addEventListener('resize',viewport,{passive:true});media.addEventListener('change',schedule);document.addEventListener('focusin',viewport);document.addEventListener('focusout',()=>requestAnimationFrame(viewport));viewport();
 // Preserve the existing global command actions; improve navigation and focus only.
 const commandBack=document.getElementById('v3-command-back');
@@ -2802,5 +2803,121 @@ closeModal=function(){const result=priorClose.apply(this,arguments);if(restoreFo
 document.addEventListener('keydown',event=>{if(event.key!=='Tab')return;const box=document.querySelector('#modal-back.open .modal');if(!box)return;const els=Array.from(box.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')).filter(x=>x.getClientRects().length);if(!els.length)return;const first=els[0],last=els[els.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}});
 })();
 </script>
+
+<style id="oken-responsive-11-5">
+/* Öken 11.5: shared responsive contract. Presentation only. */
+body.eb10-signature{overflow-x:clip}
+body.eb10-signature :is(.app,.workspace,.section.active,.pos-workspace,.pos-catalog,.pos-ticket,.eb5-scroll,.eb7-k-tbl-wrap,.tablewrap,.ch-scroll,.scrollblock){min-width:0;max-width:100%}
+body.eb10-signature :is(.panel,.ch-card,.eb5-card,.eb7-card,.eb9-lux-panel,.exec-shell,.os-records,.pos-catalog,.pos-ticket)>*{min-width:0}
+body.eb10-signature :is(.panelhead,.eb5-card-head,.os-page-head,.eb5-heading,.exec-heading,.ch-heading,.ch-section-head,.ticket-head,.pos-result-head){flex-wrap:wrap;gap:10px;min-width:0}
+body.eb10-signature :is(.panelhead,.eb5-card-head,.os-page-head,.eb5-heading,.exec-heading,.ch-heading,.ticket-head)>*{min-width:0;max-width:100%}
+body.eb10-signature :is(.panelhead h3,.eb5-card-head h3,.os-page-head h1,.eb5-heading h1,.exec-heading h2,.ch-heading h1,.ticket-head h3,.pos-product-main strong){overflow-wrap:anywhere}
+body.eb10-signature :is(.tablewrap,.ch-scroll,.scrollblock,.eb5-scroll,.eb7-k-tbl-wrap){overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+body.eb10-signature :is(.formgrid,.ch-form-grid,.ticket-fields,.pos-manual-grid)>*{min-width:0;max-width:100%}
+body.eb10-signature :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-width:0;max-width:100%}
+body.eb10-signature :is(.formfoot,.ch-dialog footer,.heroactions,.os-head-actions,.eb5-head-actions,.ch-actions){flex-wrap:wrap}
+body.eb10-signature :is(.ticket-money,.ticket-total)>div,body.eb10-signature .ticket-money>div{min-width:0;gap:8px}
+body.eb10-signature .ticket-money strong{min-width:0;overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums}
+body.eb10-signature .ticket-lines .cart-info b{white-space:normal!important;overflow-wrap:anywhere}
+body.eb10-signature .ticket-lines .cartline>strong{white-space:normal;overflow-wrap:anywhere;text-align:right}
+body.eb10-signature .ticket-lines .cartline>button{flex:none}
+body.eb10-signature .pos-search-box{min-width:0}
+body.eb10-signature .pos-scan-row{flex-wrap:wrap}
+body.eb10-signature .pos-scan-row label{min-width:0;flex:1 1 200px}
+body.eb10-signature .pos-quiet{min-width:0;overflow-wrap:anywhere}
+body.eb10-signature :is(.pos-product-main,.pos-product-end){min-width:0}
+body.eb10-signature .pos-product-end strong{white-space:normal;overflow-wrap:anywhere}
+body.eb10-signature :is(.pos-product,.ticket-details summary,.pos-finish){touch-action:manipulation}
+body.eb10-signature .pos-finish{white-space:normal!important}
+@media(min-width:1021px){
+ body.eb10-signature .app{gap:clamp(12px,1.3vw,24px)!important;padding-inline:clamp(12px,1.3vw,24px)!important}
+ body.eb10-signature .app:not(.eb7-collapsed){grid-template-columns:clamp(224px,19vw,300px) minmax(0,1fr)!important}
+ body.eb10-signature #sidebar.sidebar.glass{min-width:0;width:100%!important;max-width:100%!important;max-height:calc(100dvh - 36px)!important}
+ body.eb10-signature #sidebar .navscroll{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ body.eb10-signature .topbar.glass{flex-wrap:wrap;gap:8px;align-items:center}
+ body.eb10-signature .topbrand{min-width:0;flex:1 1 180px}
+ body.eb10-signature .topbrand>div{min-width:0}
+ body.eb10-signature .topbrand h2{white-space:normal;overflow-wrap:anywhere}
+ body.eb10-signature .topactions{min-width:0;max-width:100%;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+ body.eb10-signature .topactions .search-command{min-width:0;max-width:100%}
+ body.eb10-signature .ae-scroll-region{max-height:min(72dvh,760px)}
+ body.eb10-signature .ae-scroll-region :is(th,td){font-variant-numeric:tabular-nums}
+ body.eb10-signature .pos-workspace{grid-template-columns:minmax(0,1fr) minmax(300px,.75fr)!important;gap:clamp(10px,1.2vw,20px)!important;align-items:start}
+ body.eb10-signature .pos-ticket{position:sticky!important;top:100px!important;max-height:calc(100dvh - 116px)!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
+ body.eb10-signature .pos-ticket .ticket-lines{max-height:clamp(100px,25dvh,270px)}
+ body.eb10-signature .pos-catalog #pos-products{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))!important}
+ body.eb10-signature .pos-manual-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.eb10-signature .pos-manual-grid>:first-child,body.eb10-signature .pos-manual-grid>button{grid-column:1/-1!important}
+}
+@media(min-width:1021px) and (max-width:1279px){
+ body.eb10-signature .topactions .search-command :is(kbd,.hide-tablet){display:none!important}
+ body.eb10-signature .topactions .search-command{min-width:40px}
+ body.eb10-signature .pos-workspace,body.eb10-signature .eb6-pos-shell .pos-workspace{grid-template-columns:minmax(0,1fr)!important}
+ body.eb10-signature .pos-ticket,body.eb10-signature .eb6-pos-shell .pos-ticket{position:static!important;max-height:none!important;overflow:visible!important}
+}
+@media(min-width:1280px){
+ body.eb10-signature .eb6-pos-shell .pos-workspace{grid-template-columns:minmax(0,1fr) minmax(300px,.75fr)!important}
+ body.eb10-signature .eb6-pos-shell .pos-ticket{position:sticky!important;top:100px!important;max-height:calc(100dvh - 116px)!important;overflow-y:auto!important}
+}
+@media(min-width:1600px){
+ body.eb10-signature .pos-workspace,body.eb10-signature .eb6-pos-shell .pos-workspace{grid-template-columns:minmax(0,1.6fr) minmax(350px,1fr)!important}
+ body.eb10-signature .app{max-width:2000px;margin-inline:auto}
+}
+@media(max-width:1020px){
+ :root{--ae-dock-height:60px;--ae-dock-offset:4px}
+ body.eb10-signature .app,body.eb10-signature .app.eb7-collapsed{min-height:100dvh!important}
+ body.eb10-signature .topbar.glass{margin-bottom:12px!important}
+ body.eb10-signature .topbrand{flex:1 1 130px!important}
+ body.eb10-signature .topactions{justify-content:flex-end;gap:5px!important}
+ body.eb10-signature :is(.formgrid,.ch-form-grid,.ticket-fields,.pos-manual-grid) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important;min-height:46px!important;width:100%}
+ body.eb10-signature :is(.eb5-tiny-button,.eb5-tablelink,.eb7-prod-name button,.ticket-details summary,.ticket-lines .act){min-height:44px;touch-action:manipulation}
+ body.eb10-signature :is(.ch-content,.exec-shell,.pos-workspace){gap:12px!important}
+ body.eb10-signature .pos-catalog #pos-products{max-height:none!important;overflow:visible!important}
+ body.eb10-signature .pos-ticket .ticket-lines{max-height:none;overflow:visible}
+ body.eb10-signature .pos-ticket .cartline{gap:8px}
+ body.eb10-signature .pos-ticket .cartline .act{min-width:44px}
+ body.eb10-signature .pos-ticket .ticket-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.eb10-signature .pos-ticket .ticket-details summary{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ body.eb10-signature .pos-ticket .pos-finish{min-height:52px!important}
+ body.eb10-signature .oken-mobile-ticket:not([hidden]){min-height:56px;max-width:560px}
+ body.eb10-signature .section.active{scroll-margin-top:calc(var(--oken-header-height,72px) + 12px)}
+ body.eb10-signature .pos-ticket{scroll-margin-top:calc(var(--oken-header-height,72px) + 12px)}
+ body.eb10-signature .modalbody{min-width:0}
+ body.eb10-signature .modalback .modal{scroll-padding-top:calc(var(--oken-header-height,72px) + 12px)}
+}
+@media(min-width:601px) and (max-width:1020px){
+ body.eb10-signature .pos-catalog #pos-products{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+ body.eb10-signature .topbar .topbrand{flex:1 1 100px!important}
+ body.eb10-signature .topactions .period-picker{max-width:94px!important}
+ body.eb10-signature :is(.formgrid,.ch-form-grid,.ticket-fields){grid-template-columns:minmax(0,1fr)!important}
+ body.eb10-signature .pos-ticket .ticket-fields{grid-template-columns:minmax(0,1fr)!important}
+ body.eb10-signature .pos-product{min-height:64px!important}
+ body.eb10-signature .ticket-lines .cartline{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,auto) 44px;align-items:center}
+ body.eb10-signature .ticket-lines .cart-thumb{width:32px;height:32px}
+ body.eb10-signature .ticket-lines .cartline>strong{max-width:105px;font-size:12px}
+ body.eb10-signature .pos-ticket .ticket-total strong{font-size:clamp(19px,5.4vw,28px)!important}
+ body.eb10-signature .pos-scan-row label{flex-basis:100%}
+ body.eb10-signature .modal .formfoot .btn,body.eb10-signature .ch-dialog footer button{flex:1 1 120px;white-space:normal}
+ body.eb10-signature .ae-record-cards .ae-record-table tbody td{border-color:var(--oken-border)!important}
+}
+@media(max-width:360px){
+ body.eb10-signature .topbar.glass{gap:5px!important}
+ body.eb10-signature .topbrand h2{font-size:15px!important}
+ body.eb10-signature .topactions{justify-content:flex-end}
+ body.eb10-signature .ticket-lines .cartline{grid-template-columns:minmax(0,1fr) minmax(0,auto) 44px}
+ body.eb10-signature .ticket-lines .cart-thumb{display:none}
+ body.eb10-signature .ticket-lines .cartline>strong{max-width:80px}
+}
+@media(max-width:1020px) and (max-height:460px) and (orientation:landscape){
+ :root{--ae-dock-height:54px}
+ body.eb10-signature .topbar.glass{position:relative!important;top:auto!important}
+ body.eb10-signature #mobile-nav .ae-dock-item{min-height:46px}
+ body.eb10-signature .oken-mobile-ticket:not([hidden]){min-height:48px}
+ body.eb10-signature .pos-ticket{scroll-margin-top:12px}
+ body.eb10-signature .modalback .modal{scroll-padding-top:58px}
+}
+</style>
 </body>
 </html>

@@ -19,7 +19,7 @@ const server=http.createServer((req,res)=>{
 });
 const kind=process.env.BROWSER||'chromium';
 const engine=({chromium,firefox,webkit,edge:chromium})[kind];
-const sizes=[[320,568],[360,800],[375,812],[390,844],[430,932],[568,320],[768,1024],[1024,768],[1280,800],[1440,900],[1920,1080],[2560,1440]];
+const sizes=[[320,568],[360,800],[375,812],[390,844],[430,932],[568,320],[768,1024],[820,1180],[1020,768],[1021,768],[1024,768],[1279,800],[1280,800],[1440,900],[1920,1080],[2560,1440]];
 const results=[];
 async function run(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
@@ -77,6 +77,31 @@ async function run(){
       if([390,1440].includes(width))await page.screenshot({path:path.join(out,label+'-'+route+'.png'),animations:'disabled'});
      });
     }
+    await check('responsive POS geometry and breakpoint behavior',async()=>{
+     await page.evaluate(()=>go('ventas'));
+     await page.locator('.pos-workspace').waitFor({state:'visible'});
+     const geometry=await page.evaluate(()=>{
+      const area=document.querySelector('.pos-workspace'),catalog=document.querySelector('.pos-catalog'),ticket=document.querySelector('.pos-ticket');
+      const a=catalog.getBoundingClientRect(),b=ticket.getBoundingClientRect(),w=area.getBoundingClientRect();
+      return {width:document.documentElement.clientWidth,area:w.width,catalog:{x:a.x,right:a.right,y:a.y},ticket:{x:b.x,right:b.right,y:b.y},columns:getComputedStyle(area).gridTemplateColumns};
+     });
+     assert.ok(geometry.catalog.x>=-2&&geometry.ticket.x>=-2&&geometry.catalog.right<=width+2&&geometry.ticket.right<=width+2,'POS columns clipped: '+JSON.stringify(geometry));
+     if(width>=1280)assert.ok(geometry.ticket.x>=geometry.catalog.right-2,'Desktop ticket must sit beside catalog');
+     else assert.ok(geometry.ticket.y>geometry.catalog.y,'Narrow POS ticket must sit below catalog');
+    });
+    if([390,1440].includes(width))await check('live resize keeps navigation and business state',async()=>{
+     await page.evaluate(()=>go('ventas'));
+     const before=await page.evaluate(()=>JSON.stringify({cart,company:state.settings.company}));
+     for(const w of [1020,1021,1280,390,width]){
+      await page.setViewportSize({width:w,height});
+      await page.waitForFunction(w=>document.documentElement.clientWidth===w,w);
+      await page.waitForTimeout(120);
+      const state=await page.evaluate(()=>({route:view,mobile:getComputedStyle(document.getElementById('mobile-nav')).display!=='none'}));
+      assert.equal(state.route,'ventas');
+      assert.equal(state.mobile,w<=1020);
+      assert.equal(await page.evaluate(()=>JSON.stringify({cart,company:state.settings.company})),before);
+     }
+    });
     await check('global command open and close',async()=>{
      await page.locator('#command-trigger').click();await page.locator('#v3-command-input').fill('inventario');
      assert.ok(await page.locator('#v3-command-back').evaluate(e=>e.classList.contains('open')));
