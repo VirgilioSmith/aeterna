@@ -1,5 +1,5 @@
-/* Öken 11.11.0 — scope-aware, network-first app shell; business data remains in IndexedDB. */
-const CACHE='oken-shell-v11.11.0';
+/* Oket 11.14.1 — scope-aware, network-first app shell; business data remains in IndexedDB. */
+const CACHE='oken-shell-v11.14.1';
 const PREFIXES=['chora-shell-','aeterna-shell-','oken-shell-'];
 const INDEX=new URL('./index.html',self.registration.scope);
 const HOME=new URL('./',self.registration.scope);
@@ -25,7 +25,7 @@ self.addEventListener('fetch',event=>{
    return response;
   }catch(error){
    const saved=await caches.match(key,{cacheName:CACHE});
-   return saved||new Response('Öken no está disponible sin conexión. Conéctate e inténtalo nuevamente.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+   return saved||new Response('Oket no está disponible sin conexión. Conéctate e inténtalo nuevamente.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
   }
  })());
 });

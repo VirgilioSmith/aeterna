@@ -1,10 +1,10 @@
-Öken | ERP EMPRESARIAL 11.0
+Oket | ERP EMPRESARIAL 11.0
 
 APERTURA
 Extrae el ZIP y abre index.html o oken_Business_Ecosistema_11_0.html. La edición oken_Business_Ecosistema_11_0_DEMO.html (DEMO) es independiente y contiene ejemplos ficticios. No la uses para operaciones reales.
 
 ESTRUCTURA
-Öken es el núcleo estratégico. La pestaña Grupo reúne visión, empresas, arquitectura de mercado, experiencia y validación, recursos compartidos y filosofía. La pestaña Empresa conserva los módulos operativos de Öken (POS, caja, agenda, CRM, compras, inventario y Kardex, catálogo, marketing, finanzas, metas, analítica y ajustes).
+Oket es el núcleo estratégico. La pestaña Grupo reúne visión, empresas, arquitectura de mercado, experiencia y validación, recursos compartidos y filosofía. La pestaña Empresa conserva los módulos operativos de Oket (POS, caja, agenda, CRM, compras, inventario y Kardex, catálogo, marketing, finanzas, metas, analítica y ajustes).
 
 La arquitectura usa tres maestros relacionados por identificadores: macrocategoría -> nicho -> subnicho. Los productos planificados se asocian a un subnicho y a una empresa. El catálogo operativo de cada empresa conserva sus registros previos, con precio y stock por lotes reales. Precio y stock objetivo de los productos planificados no generan ventas ni movimientos de inventario.
 
@@ -18,4 +18,4 @@ VALIDACIÓN
 Se revisan sintaxis y estructura del archivo y empaquetado. Antes de utilizar con datos reales, comprueba en tu navegador la creación y cambio de empresa, las tablas maestras y la exportación/importación de respaldos.
 
 COMPATIBILIDAD
-Las claves de almacenamiento y los identificadores de respaldo anteriores se conservan deliberadamente para no perder acceso a registros, empresas, preferencias ni borradores. Los nombres de archivo anteriores se sustituyen por los de Öken; actualiza cualquier marcador de esas versiones históricas. El nombre comercial de una empresa ya registrada se mantiene como dato editable.
+Las claves de almacenamiento y los identificadores de respaldo anteriores se conservan deliberadamente para no perder acceso a registros, empresas, preferencias ni borradores. Los nombres de archivo anteriores se sustituyen por los de Oket; actualiza cualquier marcador de esas versiones históricas. El nombre comercial de una empresa ya registrada se mantiene como dato editable.

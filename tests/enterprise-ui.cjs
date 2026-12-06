@@ -35,8 +35,12 @@ async function run(){
    const check=async(name,fn)=>{try{await fn();results.push({device:label,test:name,pass:true});}catch(e){results.push({device:label,test:name,pass:false,error:String(e.message).slice(0,500)});}};
    try{
     await page.goto(base+'/index.html');await page.waitForFunction(()=>document.querySelector('#mobile-nav .ae-dock-item')&&document.querySelector('.section.active')?.textContent.trim(),{},{timeout:15000});
-    await check('Öken branding and theme persistence',async()=>{
-     assert.ok((await page.title()).startsWith('Öken'));
+    await check('Oket branding and theme persistence',async()=>{
+     assert.equal(await page.title(),'Oket');
+     assert.equal(await page.locator('#sidebar .brand h1').textContent(),'Oket');
+     const manifest=await (await page.request.get(base+'/manifest.webmanifest')).json();
+     assert.equal(manifest.name,'Oket');
+     assert.equal(manifest.short_name,'Oket');
      const control=page.locator('#sidebar .oken-appearance select');
      for(const mode of ['dark','black','light']){
       await control.evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},mode);
@@ -58,24 +62,23 @@ async function run(){
       assert.ok(Math.max(metrics.scroll,metrics.body)<=metrics.width+2,'Page overflow '+JSON.stringify(metrics).slice(0,120));
       if(['chora','dashboard'].includes(route)){
        const summary=page.locator('#view-'+route+' .oken-home-summary');
-       if(width<=1020){
-        await summary.waitFor({state:'visible'});
-        const result=await page.evaluate(id=>{
-         const root=document.getElementById('view-'+id);
-         const summary=root.querySelector('.oken-home-summary');
-         const metrics=root.querySelector(id==='chora'?'.ch-flow-values':'.eb6-cash-metrics');
-         const details=root.querySelector('.oken-home-details');
-         return {labels:Array.from(summary.querySelectorAll('article span'),e=>e.textContent),values:Array.from(summary.querySelectorAll('article strong'),e=>e.textContent),original:Array.from(metrics.children).slice(0,3).map(e=>e.querySelector('strong').textContent.trim()),open:details.open};
-        },route);
-        assert.deepEqual(result.labels,['Ingresos','Egresos','Neto']);
-        assert.deepEqual(result.values,result.original);
-        assert.equal(result.open,false,'Additional information must be initially collapsed');
-        const detail=page.locator('#view-'+route+' .oken-home-details');
-        await detail.locator('summary').click();
-        await page.waitForFunction(id=>document.querySelector('#view-'+id+' .oken-home-details')?.open,route);
-        await detail.locator('summary').click();
-        await page.waitForFunction(id=>document.querySelector('#view-'+id+' .oken-home-details')?.open===false,route);
-       }else assert.equal(await summary.count(),0,'Desktop must retain original layout');
+       await summary.waitFor({state:'visible'});
+       const result=await page.evaluate(id=>{
+        const root=document.getElementById('view-'+id);
+        const summary=root.querySelector('.oken-home-summary');
+        const metrics=root.querySelector(id==='chora'?'.ch-flow-values':'.eb6-cash-metrics');
+        const details=root.querySelector('.oken-home-details');
+        return {labels:Array.from(summary.querySelectorAll('article span'),e=>e.textContent),values:Array.from(summary.querySelectorAll('article strong'),e=>e.textContent),original:Array.from(metrics.children).slice(0,3).map(e=>e.querySelector('strong').textContent.trim()),open:details.open};
+       },route);
+       assert.deepEqual(result.labels,['Cobros','Egresos','Neto']);
+       assert.deepEqual(result.values,result.original);
+       assert.equal(result.open,width>1020,'Initial detail state must match the viewport');
+       assert.equal(await page.locator('#view-'+route+' .oken-home-quick-grid button').count(),4);
+       const detail=page.locator('#view-'+route+' .oken-home-details');
+       await detail.locator('summary').click();
+       await page.waitForFunction(([id,open])=>document.querySelector('#view-'+id+' .oken-home-details')?.open===open,[route,!result.open]);
+       await detail.locator('summary').click();
+       await page.waitForFunction(([id,open])=>document.querySelector('#view-'+id+' .oken-home-details')?.open===open,[route,result.open]);
       }
       if([390,1440].includes(width))await page.screenshot({path:path.join(out,label+'-'+route+'.png'),animations:'disabled'});
      });
@@ -117,6 +120,28 @@ async function run(){
       assert.equal(await page.evaluate(()=>JSON.stringify({cart,company:state.settings.company})),before);
      }
     });
+    await check('header fits the entire period label',async()=>{
+     const period=page.locator('#period-select');
+     await period.selectOption('all');
+     const geometry=await period.evaluate(select=>{
+      const rect=select.getBoundingClientRect();
+      const canvas=document.createElement('canvas').getContext('2d');
+      const style=getComputedStyle(select);
+      canvas.font=`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const label=select.selectedOptions[0].textContent;
+      return {width:rect.width,left:rect.left,right:rect.right,label:canvas.measureText(label).width};
+     });
+     assert.ok(geometry.left>=0&&geometry.right<=width,'Period selector overflows header');
+     assert.ok(geometry.width>=geometry.label+32,'Period label is clipped');
+     await period.selectOption('month');
+     if(width<=1020){
+      const register=page.locator('#quick-register');
+      const box=await register.boundingBox();
+      assert.ok(box&&box.width>=44&&box.height>=44&&box.x+box.width<=width,'Mobile register button is clipped');
+      const insideHeader=await register.evaluate(el=>el.closest('.topbar').contains(el)&&!document.getElementById('eb6-mobile-add'));
+      assert.ok(insideHeader,'The register action must not float over content');
+     }
+    });
     await check('global command open and close',async()=>{
      await page.locator('#command-trigger').click();await page.locator('#v3-command-input').fill('inventario');
      assert.ok(await page.locator('#v3-command-back').evaluate(e=>e.classList.contains('open')));
@@ -151,8 +176,8 @@ async function run(){
     });
     if([390,1440].includes(width))await check('create product and persist IndexedDB after reload',async()=>{
      await page.evaluate(()=>{go('catalogo');formProduct(null);});
-     const fixture='QA-ERP-'+width;
-     for(const [id,value] of Object.entries({'p-name':fixture,'p-sku':fixture,'p-niche':'QA','p-group':'Pruebas','p-category':'Temporal','p-price':'125','p-cost':'75','p-initial':'5'}))await page.locator('#'+id).fill(value);
+     const fixture='Café QA '+width;
+     for(const [id,value] of Object.entries({'p-name':fixture,'p-sku':'QA-'+width,'p-niche':'QA','p-group':'Pruebas','p-category':'Temporal','p-price':'125','p-cost':'75','p-initial':'5'}))await page.locator('#'+id).fill(value);
      await page.locator('#modal-content form button[type=submit]').click();
      await page.waitForFunction(name=>state.catalogo.some(p=>p.nombre===name)&&!document.querySelector('#modal-back').classList.contains('open'),fixture,{timeout:10000});
      const snapshot=await page.evaluate(name=>{const p=state.catalogo.find(p=>p.nombre===name);return {price:p.precio,stock:stock(p.id)}},fixture);
@@ -160,9 +185,45 @@ async function run(){
      await page.reload();
      await page.waitForFunction(name=>state?.catalogo?.some(p=>p.nombre===name),fixture,{timeout:15000});
      assert.equal(await page.evaluate(name=>stock(state.catalogo.find(p=>p.nombre===name).id),fixture),5);
+     await page.evaluate(()=>go('catalogo'));
+     const catalog=page.locator('#view-catalogo');
+     await catalog.locator('#list-search').fill('cafe qa '+width);
+     await catalog.getByText(fixture,{exact:true}).waitFor();
+     await catalog.locator('#list-search').fill('');
+     await page.evaluate(()=>go('inventario'));
+     const inventory=page.locator('#view-inventario');
+     const filters=inventory.locator('#oken-inventory-filters');
+     const search=inventory.locator('#eb5-inv-search');
+     const stockRows=inventory.locator('.eb5-inv-tablecard tbody');
+     assert.equal(await filters.evaluate(el=>el.open),width!==390);
+     await search.fill('  cafe qa '+width+'  ');
+     await stockRows.getByText(fixture,{exact:true}).waitFor();
+     assert.ok(await search.evaluate(el=>document.activeElement===el));
+     if(width===390){
+      const toggle=inventory.locator('.eb5-inv-tablecard .ae-record-toggle');
+      assert.equal(await toggle.innerText(),'Ver como tabla');
+      await toggle.click();
+      assert.equal(await toggle.innerText(),'Ver como tarjetas');
+      await toggle.click();
+      await filters.locator('summary').click();
+     }
+     const availability=inventory.locator('#eb5-inv-state');
+     await availability.selectOption('empty');
+     assert.ok(await availability.evaluate(el=>document.activeElement===el));
+     await stockRows.getByText('No hay productos',{exact:true}).waitFor();
+     await availability.selectOption('available');
+     await stockRows.getByText(fixture,{exact:true}).waitFor();
+     const fifo=inventory.getByRole('button',{name:'Lotes FIFO'});
+     await fifo.press('Enter');
+     await inventory.getByRole('heading',{name:'Lotes de compra · FIFO'}).waitFor();
+     assert.equal(await fifo.getAttribute('aria-pressed'),'true');
+     assert.ok(await fifo.evaluate(el=>document.activeElement===el));
+     await inventory.getByRole('button',{name:'Existencias',exact:true}).click();
+     await filters.getByRole('button',{name:'Restablecer filtros'}).click();
+     assert.equal(await search.inputValue(),'');
      if(width===390){
       await page.evaluate(()=>go('ventas'));
-      await page.locator('#pos-search').fill(fixture);
+      await page.locator('#pos-search').fill('cafe qa '+width);
       await page.locator('#pos-products [data-action="pos-quick-add"]').first().click();
       const before=await page.evaluate(()=>JSON.stringify(cart));
       await page.locator('.oken-mobile-ticket').click();
